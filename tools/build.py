@@ -676,15 +676,11 @@ def build_service(s):
         if ps:
             rel = f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head row"><h2>相關產品</h2><a class="link" href="{cat_url(s["category"])}">看更多 {ic("arrow")}</a></div><div class="p-grid">' + ''.join(product_card(p) for p in ps) + '</div></div></section>'
     src = f'<p class="note">參考資料：<a href="{e(s["source"])}" target="_blank" rel="noopener">{e(s["sourceText"])}</a></p>' if s.get('source') else ''
-    line_txt = f'您好，我想預約「{s["name"]}」的現場實地勘查。'
+    line_txt = s.get('lineText') or f'您好，我想預約「{s["name"]}」的現場實地勘查。'
     line_btn = f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{e(line_txt)}">{ic("line")}<span>LINE 預約諮詢</span></a>'
-    if s.get('phoneQuote') and C.get('mobile'):
-        hero_cta = f'<a class="btn btn-primary btn-lg" href="tel:{tel(C["mobile"])}">{ic("phone")}<span>電話報價 {e(C["mobile"])}</span></a>'
-    else:
-        hero_cta = line_btn
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
   <div><span class="eyebrow">台南在地服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
-    <div class="hero-cta">{hero_cta}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
+    <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
   <div class="svc-badge">{ic(s["icon"], "ic huge")}</div>
 </div></section>
 <section class="sec"><div class="wrap two-col">
@@ -701,7 +697,7 @@ def build_service(s):
 </div></section>
 {rel}
 {f'<section class="sec"><div class="wrap narrow"><div class="sec-head"><h2>常見問題</h2></div>{faq_html(faqs)}</div></section>' if faqs else ''}
-{cta_band(f'預約{s["name"]}現場實地勘查', '告訴我們地址區域、房型與需求，我們會安排時間到府勘查並報價。')}'''
+{cta_band(s.get('ctaTitle') or f'預約{s["name"]}現場實地勘查', s.get('ctaText') or '告訴我們地址區域、房型與需求，我們會安排時間到府勘查並報價。')}'''
     ld = {"@context": "https://schema.org", "@type": "Service", "name": s['title'], "serviceType": s['name'], "description": s['lead'],
           "provider": {"@type": "LocalBusiness", "name": SITE['name'], "url": DOMAIN + '/'},
           "areaServed": [{"@type": "City", "name": x} for x in SITE['areas']]}

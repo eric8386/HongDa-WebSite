@@ -14,7 +14,7 @@
 - `site.json`：公司資料、`contact`（電話、地址、`lineId`/`lineUrl`、`hours`）、`brands`（key/name/slug/site/desc）、`categories`（key/name/short/slug/desc/install/seoTitle/seoDesc，可有 `subs`）、`faqs`、`indexable` 開關等。
 - `products.json`：所有商品，包含濾心。主要欄位：`id`（同時是頁面檔名 `/products/<id>.html`）、`brand`（對應 brands 的 key）、`cat`（`ro`/`combo`/`whole`/`softener`/`drink`/`filter`）、`sub`（例如全戶淨水的 `pre` 前置過濾、`full` 全戶濾淨）、`image`、`summary`、`points`、`specs`、`price`（沒有就顯示「洽詢」）、`priceNote`、`source`/`sourceText`（價格與規格出處）。
   - 機器與濾心互相連結：機器的 `filters` 列出濾心 id，濾心的 `fits` 列出適用機器 id。沒有對應濾心商品時，可以用 `filterInfo`（model/interval）只顯示文字。濾心的 `interval` 是建議更換週期。
-- `services.json`：服務項目（slug、lead、pains、steps、pricing、faqKeys…）。
+- `services.json`：服務項目（slug、lead、pains、steps、pricing、faqKeys…；可選 `priceHead`/`priceIntro`、頁底行動區塊 `ctaTitle`/`ctaText`、LINE 預填訊息 `lineText`）。
 - `articles.json`：知識文章（slug、title、desc、date、cat、blocks、related，可有 updated、sources），分類固定為 build.py 裡的 `ART_CATS`。blocks 支援 `p`、`h2`、`ul`、`table`（["table", 表頭, 列, 說明]）。
 
 ### 圖片
