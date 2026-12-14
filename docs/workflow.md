@@ -40,3 +40,10 @@
 - 生成的圖片和文件都要提交到 repo，不要只留在 VM 裡。
 - 這一點指的是 Muse，不是 Codex 和 Claude Code。Codex 和 Claude Code 照 AGENTS.md 只修改檔案、不 commit 或 push；由 Muse 審查通過後統一提交並推到 design-update。
 - AGENTS.md 是原本工作流的規則，不要修改它。
+
+## 素材資料夾與檔名
+
+- 素材資料夾用 `assets/source/`，底下分 `01-hero`、`02-services`、`03-categories`、`04-about`、`05-articles`、`06-products`。
+- 檔名用英文小寫加連字號，最後加版本號（例如 `hero-kitchen-install-v1.webp`）。
+- 處理好的 WebP 放在網站現有的圖片資料夾，不要另外建新的。
+- 原始檔和沒選上的版本放在朱世文 Mac 的 `HONGDA-WEBSITE-ASSETS`，不放進 repo。
