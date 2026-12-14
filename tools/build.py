@@ -291,7 +291,7 @@ def product_card(p):
     <div class="p-body">
       <span class="p-cat">{e(cat_label(p))}</span>
       <div class="p-meta"><span>{e(BRANDS[p["brand"]]["name"])}</span><span>{e(p["model"])}</span></div>
-      <h3>{e(p["name"])}</h3>
+      <h3>{e(p["name"]).replace("-", chr(0x2011))}</h3>
       <p>{e(p["summary"])}</p>
       <div class="p-foot">{price_html(p)}<span class="more">{ic("arrow")}</span></div>
     </div>
