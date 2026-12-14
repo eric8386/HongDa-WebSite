@@ -19,7 +19,8 @@
 
 ### 圖片
 - 商品主圖：`assets/catalog/`（官方圖放在 `official/`）。
-- 縮圖：`assets/catalog/thumb/` 底下用相同路徑；有縮圖就用縮圖，沒有就用原圖。縮圖需要另外產生，build 不會自動做。
+- 縮圖：`assets/catalog/thumb/` 底下用相同路徑；有縮圖就用縮圖，沒有就用原圖。縮圖由 `python3 tools/make_thumbs.py` 產生（長邊 640px）；新增或更換主圖後要先執行它，build 不會自動做。
+- `make_thumbs.py` 和 `make_mobile.py` 都用 macOS 的 `sips`，只能在 Mac 上執行。
 - 手機用介紹圖：`assets/catalog/m/detail/`（寬 828px），由 `python3 tools/make_mobile.py` 產生；新增或更換介紹圖後要先執行它，build 才會加上 srcset。
 - 商品詳情圖：`assets/catalog/detail/<商品 id>/01.jpg…`，build 會自動做成圖庫。
 
