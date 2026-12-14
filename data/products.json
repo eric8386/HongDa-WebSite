@@ -1906,6 +1906,121 @@
     "seriesNote": "JH-R2000 與 JH-R3000 的差別在樹脂量：JH-R2000 系列為 18L，JH-R3000 系列為 28L。樹脂量越大，每次再生之間可處理的水量越多、工作流量也較高，適合用水量較大的家庭。PLUS 為黑色機身版本，樹脂量與同型號標準版相同。"
   },
   {
+    "id": "runxin-rl-r150s",
+    "brand": "RUNXIN",
+    "brandName": "潤新 RUNXIN",
+    "model": "RL-R150S",
+    "name": "潤新 RUNXIN RL-R150S 全戶型自動軟水機",
+    "cat": "softener",
+    "label": "28L 全戶軟水",
+    "image": "assets/catalog/official/runxin-rl-r150s.jpg",
+    "summary": "28L 樹脂的全戶型自動軟水機，智能電腦自動計算用水週期並逆流再生，再生時仍可出原水；附乾鹽箱、度假模式與低鹽提醒。",
+    "points": [
+      "建議流量 2000 L/小時，週期製水量 7000L，出水硬度小於 0.6 mmol/L。",
+      "智能電腦自動計算用水週期，並自動逆流再生；具斷電與漏水保護。",
+      "彩色 LED 介面；乾鹽箱模式、度假模式與低鹽提醒。",
+      "食品級樹脂，樹脂量 28L。"
+    ],
+    "specs": [
+      [
+        "型號",
+        "RL-R150S"
+      ],
+      [
+        "樹脂量",
+        "28L"
+      ],
+      [
+        "建議流量",
+        "2000 L/小時"
+      ],
+      [
+        "週期製水量",
+        "7000L"
+      ],
+      [
+        "出水硬度",
+        "小於 0.6 mmol/L"
+      ],
+      [
+        "再生方式",
+        "自動計算用水週期・自動逆流再生"
+      ],
+      [
+        "進出水口徑",
+        "3/4\""
+      ],
+      [
+        "排水口徑",
+        "1/2\""
+      ],
+      [
+        "工作壓力",
+        "1.5～4 kg/cm²"
+      ],
+      [
+        "進水溫度",
+        "5～38°C"
+      ],
+      [
+        "電源",
+        "AC100–240V / 50–60Hz"
+      ],
+      [
+        "外觀尺寸",
+        "320×450×1047 mm"
+      ],
+      [
+        "品牌",
+        "潤新 RUNXIN"
+      ]
+    ],
+    "price": null,
+    "priceNote": "",
+    "filters": [],
+    "fits": [],
+    "gallery": [
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/01.jpg",
+        "alt": "硬水影響日常生活：熱水器與洗衣機等設備堵塞、頭髮乾澀、衣物板結、皮膚乾燥"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/02.jpg",
+        "alt": "軟水原理：利用離子交換樹脂去除水中鈣、鎂離子，降低水質硬度"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/03.jpg",
+        "alt": "大流量設計，滿足不同戶型的全戶用水需求"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/04.jpg",
+        "alt": "24 小時用水不間斷：再生時可出原水，不影響日常用水"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/05.jpg",
+        "alt": "核心智能控制閥：自動計算用水週期、自動逆流再生、斷電保護與故障診斷；缺鹽時燈號亮紅燈"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/06.jpg",
+        "alt": "樹脂比較：杜邦（陶氏）樹脂與普通樹脂"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/07.jpg",
+        "alt": "平取式上蓋：不占用頂部空間，掀下也能加鹽"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/08.jpg",
+        "alt": "智能雙重防漏設計"
+      },
+      {
+        "src": "assets/catalog/detail/runxin-rl-r150s/09.jpg",
+        "alt": "旁通設計：推開旁通閥切換為原水，拉出關閉旁通閥切換為軟水"
+      }
+    ],
+    "source": "https://www.yywater.tw/page/product/show.aspx?num=258&kind=186&page=1",
+    "sourceText": "經銷商規格頁（原廠未提供台灣官網與建議售價）"
+  },
+  {
     "id": "3m-bfs3-40bk",
     "brand": "3M",
     "brandName": "3M",

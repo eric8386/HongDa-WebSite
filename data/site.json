@@ -88,6 +88,13 @@
       "slug": "philips",
       "site": "https://www.philips.com.tw/",
       "desc": "飛利浦的櫥下型 RO 瞬熱系統，結合 RO 過濾與瞬熱出水。"
+    },
+    {
+      "key": "RUNXIN",
+      "name": "潤新 RUNXIN",
+      "slug": "runxin",
+      "site": "",
+      "desc": "潤新 RUNXIN 的全戶型自動軟水機，依用水量自動逆流再生。"
     }
   ],
   "categories": [
