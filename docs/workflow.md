@@ -37,3 +37,5 @@
 ## 產出存放
 
 - 生成的圖片和文件都要提交到 repo，不要只留在 VM 裡。
+- 這一點指的是 Muse，不是 Codex 和 Claude Code。Codex 和 Claude Code 照 AGENTS.md 只修改檔案、不 commit 或 push；由 Muse 審查通過後統一提交並推到 design-update。
+- AGENTS.md 是原本工作流的規則，不要修改它。
