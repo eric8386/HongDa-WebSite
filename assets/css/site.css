@@ -206,7 +206,7 @@ button{font:inherit;cursor:pointer}
 .p-grid.feat{grid-template-columns:repeat(3,1fr)}
 .sec-pains{padding-top:24px}
 .p-link{display:flex;flex-direction:column;height:100%}
-.p-photo{position:relative;aspect-ratio:1/1;background:var(--bg-soft);border-bottom:1px solid var(--border)}
+.p-photo{position:relative;aspect-ratio:1/1;background:#fff;border-bottom:1px solid var(--border)}
 .p-photo img{width:100%;height:100%;object-fit:contain;padding:8%;mix-blend-mode:multiply}
 .chip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--brand);color:#fff}
 .p-cat{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;color:var(--brand);background:var(--soft);border-radius:999px;padding:3px 10px;margin-bottom:6px}
@@ -215,7 +215,7 @@ button{font:inherit;cursor:pointer}
 .p-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-weight:500}
 .p-meta span:first-child{font-weight:700;color:var(--brand)}
 .p-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p-body h3{font-size:16.5px;font-weight:900;margin:6px 0;overflow-wrap:anywhere}
+.p-body h3{font-size:16.5px;font-weight:900;margin:6px 0;overflow-wrap:break-word;word-break:keep-all}
 .p-body p{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .p-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px}
 /* 價格：數字海軍藍；「建議售價」小標用淺金底＋金字（金色只出現在這裡）；無價時改水藍系，不用金色 */
