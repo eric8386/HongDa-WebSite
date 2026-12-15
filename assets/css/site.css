@@ -650,7 +650,7 @@ button{font:inherit;cursor:pointer}
   .pains,.cats,.s-grid,.whys,.art-grid,.process{grid-template-columns:1fr}
   .pain{padding:16px 18px;align-items:center}
   .pain p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-  .s-media{aspect-ratio:auto;height:200px}
+  .s-media{aspect-ratio:4/3}
   .cats{grid-template-columns:1fr 1fr;gap:12px}
   .cat-body{padding:14px 14px 16px;gap:4px}
   .cat-card h3{font-size:16px}

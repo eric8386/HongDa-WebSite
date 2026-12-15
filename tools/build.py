@@ -243,7 +243,7 @@ def img_size(rel):
     if rel in _SIZES: return _SIZES[rel]
     wh = None
     try:
-        with open(os.path.join(ROOT, rel), 'rb') as f:
+        with open(os.path.join(ROOT, rel.lstrip('/')), 'rb') as f:
             d = f.read(2)
             if d == b'RI':
                 f.seek(0); h = f.read(30)
@@ -275,7 +275,7 @@ def img_html(src, alt, cls='', lazy=True):
     if not src:
         return f'<div class="ph {cls}" role="img" aria-label="{e(alt)}">{ic("filter", "ph-ic")}<span>圖片準備中</span></div>'
     thumb = src.replace('assets/catalog/', 'assets/catalog/thumb/', 1)
-    use = thumb if os.path.exists(os.path.join(ROOT, thumb)) else src
+    use = thumb if os.path.exists(os.path.join(ROOT, thumb.lstrip('/'))) else src
     lz = ' loading="lazy"' if lazy else ''
     wh = img_size(use)
     dim = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
@@ -407,7 +407,9 @@ def hero_visual():
         wh = img_size(src)
         dim = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
         mob = SITE.get('heroImageMobile')
-        source = f'<source media="(max-width: 640px)" srcset="{a(mob)}">' if mob else ''
+        mwh = img_size(mob) if mob else None
+        mdim = f' width="{mwh[0]}" height="{mwh[1]}"' if mwh else ''
+        source = f'<source media="(max-width: 640px)" srcset="{a(mob)}"{mdim}>' if mob else ''
         return (f'<div class="hero-visual"><picture>{source}<img src="{a(src)}" alt="{e(SITE.get("heroAlt") or "")}"{dim} fetchpriority="high" decoding="async"></picture></div>')
     steps = [('tank', '水塔'), ('pipe', '管路'), ('house', '全戶過濾'), ('shield', '全戶軟水'), ('ro', '廚房飲水')]
     chain = ''.join(f'<li><span>{ic(i)}</span><b>{t}</b></li>' for i, t in steps)
