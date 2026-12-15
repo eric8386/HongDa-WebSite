@@ -237,8 +237,8 @@
     "name": "直輸 RO 安裝",
     "title": "台南 RO 淨水器安裝・直輸 RO 安裝",
     "icon": "ro",
-    "image": "",
-    "imageAlt": "",
+    "image": "assets/img/svc-ro-install-v1.webp",
+    "imageAlt": "廚房櫥下 RO 淨水設備安裝示意",
     "lead": "直輸 RO 即濾即出、不需儲水桶。安裝前先確認櫥下空間、電源與排水，裝得好才用得久。",
     "pains": [
       "想要高精度過濾的生飲水",
@@ -291,8 +291,8 @@
     "name": "全戶淨水／軟水安裝",
     "title": "台南全戶淨水・全戶軟水安裝",
     "icon": "house",
-    "image": "",
-    "imageAlt": "",
+    "image": "assets/img/svc-whole-house-v1.webp",
+    "imageAlt": "陽台全戶淨水與軟水設備區示意",
     "lead": "從總進水端開始處理，全家洗澡、洗衣、廚房用水一次改善，也保護熱水器與衛浴設備。",
     "pains": [
       "熱水器、蓮蓬頭、玻璃門水垢清不完",
@@ -359,8 +359,8 @@
     "name": "安裝與定期保養",
     "title": "台南淨水器保養・換濾心服務",
     "icon": "care",
-    "image": "",
-    "imageAlt": "",
+    "image": "assets/img/svc-maintenance-v1.webp",
+    "imageAlt": "更換淨水器濾心的手部特寫",
     "lead": "淨水設備要定期保養才能維持效果。我們協助記錄機型與安裝日期，到期提醒更換濾心。",
     "pains": [
       "忘記上次什麼時候換濾心",
