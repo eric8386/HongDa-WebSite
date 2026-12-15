@@ -446,6 +446,14 @@ button{font:inherit;cursor:pointer}
 .ba-tag.is-after{background:var(--brand)}
 .ba figcaption{margin-top:var(--sp-3);font-size:var(--fs-caption);color:var(--muted);text-align:center}
 @media (max-width:640px){.ba-grid{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}}
+/* 實際施工照片相簿（services.json photos） */
+.svc-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+.svc-photo{margin:0}
+.svc-photo-img{aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;background:var(--bg-soft);border:1px solid var(--border)}
+.svc-photo-img img{width:100%;height:100%;object-fit:cover;display:block}
+.svc-photo figcaption{margin-top:var(--sp-2);font-size:var(--fs-caption);color:var(--text);text-align:center}
+.svc-photos-note{margin:var(--sp-4) 0 0;font-size:var(--fs-caption);color:var(--muted);text-align:center}
+@media (max-width:640px){.svc-photos{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 .pain-list,.hl-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .pain-list li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px}

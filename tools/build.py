@@ -759,6 +759,18 @@ def build_service(s):
                    f'<div class="ba-item"><span class="ba-tag">清洗前</span>{img_html(ba["before"], ba.get("beforeAlt") or "")}</div>'
                    f'<div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html(ba["after"], ba.get("afterAlt") or "")}</div>'
                    f'</div>{cap}</figure></div></section>')
+    # 選填 photos：實際施工照片相簿（[{src, alt, caption}]，4:3，桌機兩欄、手機一欄）
+    photos = s.get('photos') or []
+    photos_html = ''
+    if photos:
+        items = ''.join(
+            f'<figure class="svc-photo"><div class="svc-photo-img">{img_html(p["src"], p.get("alt") or "")}</div>'
+            + (f'<figcaption>{e(p["caption"])}</figcaption>' if p.get('caption') else '') + '</figure>'
+            for p in photos)
+        note = f'<p class="svc-photos-note">{e(s["photosNote"])}</p>' if s.get('photosNote') else ''
+        photos_html = (f'<section class="sec sec-tight"><div class="wrap narrow">'
+                       f'<div class="sec-head"><h2>{e(s.get("photosTitle") or "實際施工照片")}</h2></div>'
+                       f'<div class="svc-photos">{items}</div>{note}</div></section>')
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
   <div><span class="eyebrow">台南在地服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
     <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
@@ -769,6 +781,7 @@ def build_service(s):
   <div class="hl-box"><h2 class="h-sm">服務重點</h2><ul class="hl-list">{hl}</ul>{src}</div>
 </div></section>
 {ba_html}
+{photos_html}
 <section class="sec sec-soft" id="steps"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">施工流程</span><h2>{e(s["name"])}怎麼進行？</h2></div>
   <ol class="steps timeline-light">{steps}</ol>
