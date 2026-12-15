@@ -11,7 +11,7 @@
 ## 已完成
 
 - 盤點（docs/inventory.md）：78 商品、11 品牌、6 服務、14 文章。
-- `.codex-attachments` 已停止公開並加入 .gitignore；之前提交的 5 張螢幕照片已檢查，無敏感內容（僅網站開發對話畫面）。
+- `.codex-attachments` 已停止公開並加入 .gitignore；之前提交的 5 張螢幕照片已逐檔檢查，確認無帳號、密碼、token、客戶資料或報價；Eric 已確認不改寫歷史、維持現狀，本項已處理。
 - build.py `img_size()` 已支援 WebP 尺寸讀取。
 - 縮圖腳本 `tools/make_thumbs.py` 已新增（640px catalog 縮圖）。
 - 視覺改版方案（docs/visual-redesign-spec.md）審核通過，Eric 已決定 §11 六件事。
