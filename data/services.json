@@ -4,8 +4,8 @@
     "name": "水塔清洗",
     "title": "台南水塔清洗・蓄水池清洗",
     "icon": "tank",
-    "image": "",
-    "imageAlt": "",
+    "image": "assets/img/svc-tank-cleaning-v1.webp",
+    "imageAlt": "頂樓不鏽鋼水塔與清洗工具",
     "beforeAfter": {
       "before": "assets/img/tank-cleaning-before-v1.webp",
       "beforeAlt": "同一座不鏽鋼水塔清洗前，由塔頂往內拍攝：水色偏黃，塔底有黃褐色沉積物",
