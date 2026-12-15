@@ -244,7 +244,7 @@ button{font:inherit;cursor:pointer}
 /* 服務卡有 image 時：上方 3:2 圖（spec §4.4；沒圖時維持圖示卡） */
 .s-card.has-img{padding:0 0 24px;overflow:hidden}
 .s-card.has-img>:not(.s-media){margin-inline:24px}
-.s-media{display:block;aspect-ratio:3/2;background:var(--bg-soft);margin-bottom:6px}
+.s-media{display:block;aspect-ratio:4/3;background:var(--bg-soft);margin-bottom:6px}
 .s-media img{width:100%;height:100%;object-fit:cover}
 .s-card.has-img .s-ic{margin-top:-38px;position:relative;background:#fff;box-shadow:var(--shadow-sm)}
 /* 首頁服務卡佔位（情境圖上線前）：淺藍漸層＋淡色大圖示，純裝飾 */
