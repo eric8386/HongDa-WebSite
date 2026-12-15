@@ -10,7 +10,7 @@
 - H-01 Hero 廚房情境圖上首頁（手機寬度目視通過，桌機寬版待確認）
 - 六服務卡片／主圖齊全（4:3 全幅、無模糊填邊）：S-01 水塔 GPT 情境圖＋真實清洗前後照（日期已消除）；S-02 水管 GPT 編輯情境圖＋實際施工照片四張；S-03 太陽能 GPT 情境圖＋真實清洗前後照；S-04 無桶直輸 RO 安裝、S-05 全戶淨水／軟水、S-06 更換濾心 GPT 情境圖
 - 水塔／水管／太陽能三服務頁各加三段服務介紹（水管含雅銳 TRIC 工法）
-- 文章封面：14 篇各一張對應標題的 GPT 情境圖（不重複），Codex 後製 1200×675 WebP、Claude 接線 data/articles.json cover 欄位
+- 文章封面：14 篇各一張對應標題的 GPT 情境圖（不重複），Codex 後製 1200×675 WebP、Claude 接線 data/articles.json cover 欄位；第 1 篇（選購指南）已重做 v2：用網站實際商品圖（BRITA GR600、愛科 EP-168 PLUS、愛科 FH-301）由 GPT 合成廚房情境背景
 - 名片藍色水滴 H logo 提取換上 header／footer；favicon 換新（favicon-32.png＋apple-touch-icon）
 - 無品牌標語橫幅四張上站（首頁常見困擾、全戶淨水服務頁、軟水分類頁、水質知識頁）
 - .codex-attachments 已檢查無敏感資料，維持歷史
