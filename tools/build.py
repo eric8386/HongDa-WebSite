@@ -771,11 +771,16 @@ def build_service(s):
         photos_html = (f'<section class="sec sec-tight"><div class="wrap narrow">'
                        f'<div class="sec-head"><h2>{e(s.get("photosTitle") or "實際施工照片")}</h2></div>'
                        f'<div class="svc-photos">{items}</div>{note}</div></section>')
+    # 選填 intro：服務介紹段落（主圖後、pains 前）
+    intro = s.get('intro') or []
+    intro_html = (f'<section class="sec sec-tight"><div class="wrap narrow svc-intro"><h2>服務介紹</h2>'
+                  + ''.join(f'<p>{e(x)}</p>' for x in intro) + '</div></section>') if intro else ''
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
   <div><span class="eyebrow">台南在地服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
     <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
   {svc_media}
 </div></section>
+{intro_html}
 <section class="sec"><div class="wrap two-col">
   <div><h2 class="h-sm">這些情況，建議安排{e(s["name"])}</h2><ul class="pain-list">{pains}</ul></div>
   <div class="hl-box"><h2 class="h-sm">服務重點</h2><ul class="hl-list">{hl}</ul>{src}</div>
