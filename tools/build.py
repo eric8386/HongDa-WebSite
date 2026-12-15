@@ -750,6 +750,15 @@ def build_service(s):
     himg = s.get('heroImage') or s.get('image')
     svc_media = (f'<div class="svc-media">{img_html(himg, s.get("imageAlt") or "", lazy=False)}</div>' if himg
                  else f'<div class="svc-media is-ph" aria-hidden="true">{ic(s["icon"], "ic huge")}</div>')
+    # 選填 beforeAfter：同一現場施工前後對比（實際施工照片）
+    ba = s.get('beforeAfter')
+    ba_html = ''
+    if ba:
+        cap = f'<figcaption>{e(ba["caption"])}</figcaption>' if ba.get('caption') else ''
+        ba_html = (f'<section class="sec sec-tight"><div class="wrap narrow"><figure class="ba"><div class="ba-grid">'
+                   f'<div class="ba-item"><span class="ba-tag">清洗前</span>{img_html(ba["before"], ba.get("beforeAlt") or "")}</div>'
+                   f'<div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html(ba["after"], ba.get("afterAlt") or "")}</div>'
+                   f'</div>{cap}</figure></div></section>')
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
   <div><span class="eyebrow">台南在地服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
     <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
@@ -759,6 +768,7 @@ def build_service(s):
   <div><h2 class="h-sm">這些情況，建議安排{e(s["name"])}</h2><ul class="pain-list">{pains}</ul></div>
   <div class="hl-box"><h2 class="h-sm">服務重點</h2><ul class="hl-list">{hl}</ul>{src}</div>
 </div></section>
+{ba_html}
 <section class="sec sec-soft" id="steps"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">施工流程</span><h2>{e(s["name"])}怎麼進行？</h2></div>
   <ol class="steps timeline-light">{steps}</ol>

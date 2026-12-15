@@ -6,6 +6,13 @@
     "icon": "tank",
     "image": "",
     "imageAlt": "",
+    "beforeAfter": {
+      "before": "assets/img/tank-cleaning-before-v1.webp",
+      "beforeAlt": "同一座不鏽鋼水塔清洗前，由塔頂往內拍攝：水色偏黃，塔底有黃褐色沉積物",
+      "after": "assets/img/tank-cleaning-after-v1.webp",
+      "afterAlt": "同一座不鏽鋼水塔清洗後，由塔頂往內拍攝：水色清澈，塔底與內壁已無沉積物",
+      "caption": "鴻達淨水實際施工照片，同一座水塔清洗前後拍攝。"
+    },
     "lead": "水塔是全家用水的第一站。沉積的泥沙、鐵鏽與青苔會隨著水流進每一個水龍頭，定期清洗是最基本的用水保養。",
     "pains": [
       "打開水龍頭偶爾出現黃水或細小沉積物",
