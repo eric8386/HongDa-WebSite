@@ -32,8 +32,8 @@
         "1.5 L/min"
       ]
     ],
-    "price": 21000,
-    "priceNote": "BRITA 官方商城原價",
+    "price": 14800,
+    "priceNote": "BRITA 官方商城售價",
     "filters": [
       "brita-gr600-4-in-1",
       "brita-gr600-ro"
@@ -75,8 +75,8 @@
         "依原廠規格"
       ]
     ],
-    "price": 22250,
-    "priceNote": "BRITA 官方商城原價",
+    "price": 17800,
+    "priceNote": "BRITA 官方商城售價",
     "filters": [
       "brita-gr600-4-in-1",
       "brita-gr1000-ro"
@@ -282,8 +282,8 @@
         "櫥下型，需接排水（純廢水比 2:1）"
       ]
     ],
-    "price": 41900,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 31900,
+    "priceNote": "3M 官方旗艦店售價",
     "source": "https://shop.3m.com.tw/SalePage/Index/11403424",
     "sourceText": "3M 官方旗艦店（原廠授權）",
     "image": "assets/catalog/official/3m-hpure-15g.jpg",
@@ -361,8 +361,8 @@
         "櫥下型，需接排水（純廢水比 2:1）"
       ]
     ],
-    "price": 40000,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 33900,
+    "priceNote": "3M 官方旗艦店售價",
     "source": "https://shop.3m.com.tw/SalePage/Index/11750576",
     "sourceText": "3M 官方旗艦店（原廠授權）",
     "image": "assets/catalog/official/3m-hpure-18p.jpg",
@@ -1734,8 +1734,7 @@
         "EVERPOLL 愛科濾淨"
       ]
     ],
-    "price": 58000,
-    "priceNote": "愛科官網標示價格",
+    "price": null,
     "filters": [],
     "fits": [],
     "source": "https://gowater.cc/EVERPOLL-Co/EVERPOLL-JH-R2000",
@@ -1812,8 +1811,7 @@
         "EVERPOLL 愛科濾淨"
       ]
     ],
-    "price": 68000,
-    "priceNote": "愛科官網標示價格",
+    "price": null,
     "filters": [],
     "fits": [],
     "source": "https://gowater.cc/EVERPOLL-Co/EVERPOLL-JH-R3000",
@@ -2180,8 +2178,8 @@
         "3M"
       ]
     ],
-    "price": 19900,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 16900,
+    "priceNote": "3M 官方旗艦店售價",
     "filters": [],
     "fits": [],
     "source": "https://shop.3m.com.tw/SalePage/Index/10138728",
@@ -2268,8 +2266,8 @@
         "3M"
       ]
     ],
-    "price": 9900,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 7900,
+    "priceNote": "3M 官方旗艦店售價",
     "filters": [],
     "fits": [],
     "source": "https://shop.3m.com.tw/SalePage/Index/12267972",
@@ -2349,8 +2347,8 @@
         "3M"
       ]
     ],
-    "price": 26800,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 23800,
+    "priceNote": "3M 官方旗艦店售價",
     "filters": [
       "3m-ap817"
     ],
@@ -2392,8 +2390,8 @@
         "3M"
       ]
     ],
-    "price": 33800,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 29800,
+    "priceNote": "3M 官方旗艦店售價",
     "filters": [
       "3m-ap817-2"
     ],
@@ -2547,7 +2545,7 @@
       ]
     ],
     "price": 9000,
-    "priceNote": "克麗歐官網建議售價",
+    "priceNote": "克麗歐官網售價",
     "filters": [],
     "fits": [],
     "source": "https://www.aquaclio.com/tw/product-d.php?Key=13",
@@ -2623,7 +2621,7 @@
       ]
     ],
     "price": 11000,
-    "priceNote": "克麗歐官網建議售價",
+    "priceNote": "克麗歐官網售價",
     "filters": [],
     "fits": [],
     "source": "https://www.aquaclio.com/tw/product-d.php?Key=14",
@@ -2695,7 +2693,7 @@
       ]
     ],
     "price": 13700,
-    "priceNote": "克麗歐官網建議售價",
+    "priceNote": "克麗歐官網售價",
     "filters": [],
     "fits": [],
     "source": "https://www.aquaclio.com/tw/product-d.php?Key=16",
@@ -2767,7 +2765,7 @@
       ]
     ],
     "price": 23700,
-    "priceNote": "克麗歐官網建議售價",
+    "priceNote": "克麗歐官網售價",
     "filters": [],
     "fits": [],
     "source": "https://www.aquaclio.com/tw/product-d.php?Key=17",
@@ -2839,7 +2837,7 @@
       ]
     ],
     "price": 33700,
-    "priceNote": "克麗歐官網建議售價",
+    "priceNote": "克麗歐官網售價",
     "filters": [],
     "fits": [],
     "source": "https://www.aquaclio.com/tw/product-d.php?Key=18",
@@ -3730,8 +3728,8 @@
         "全機二年（原廠）"
       ]
     ],
-    "price": 36000,
-    "priceNote": "綠瓦官網建議售價（含標準安裝）",
+    "price": 30600,
+    "priceNote": "綠瓦官網優惠價（含標準安裝）",
     "filters": [],
     "fits": [],
     "filterInfo": [
@@ -3819,8 +3817,8 @@
         "第二道 RO 膜"
       ]
     ],
-    "price": 3880,
-    "priceNote": "愛科官網售價",
+    "price": 3600,
+    "priceNote": "愛科官網優惠價",
     "filters": [],
     "fits": [
       "everpoll-ro-600g"
@@ -4247,8 +4245,8 @@
         "直徑 11.7 × 高 25.1 cm"
       ]
     ],
-    "price": 2990,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 2480,
+    "priceNote": "3M 官方旗艦店售價",
     "filters": [],
     "fits": [
       "3m-ss801"
@@ -4290,8 +4288,7 @@
         "直徑 11.7 × 高 51.1 cm"
       ]
     ],
-    "price": 5480,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": null,
     "filters": [],
     "fits": [
       "3m-ss802"
@@ -4333,8 +4330,8 @@
         "6000 L"
       ]
     ],
-    "price": 8200,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 5900,
+    "priceNote": "3M 官方旗艦店售價",
     "interval": "約 18 個月（或出水明顯變小、水質變差時）",
     "filters": [],
     "fits": [
@@ -4376,8 +4373,8 @@
         "6000 L"
       ]
     ],
-    "price": 9200,
-    "priceNote": "3M 官方旗艦店建議售價",
+    "price": 6900,
+    "priceNote": "3M 官方旗艦店售價",
     "interval": "約 18 個月（或出水明顯變小、水質變差時）",
     "filters": [],
     "fits": [
@@ -4419,8 +4416,8 @@
         "mypure GR 600／GR 1000"
       ]
     ],
-    "price": 2750,
-    "priceNote": "BRITA 官方商城原價",
+    "price": 2200,
+    "priceNote": "BRITA 官方商城售價",
     "filters": [],
     "fits": [
       "brita-mypure-gr-600",
@@ -4463,8 +4460,8 @@
         "第 2 道 RO 膜"
       ]
     ],
-    "price": 5600,
-    "priceNote": "BRITA 官方商城原價",
+    "price": 4500,
+    "priceNote": "BRITA 官方商城售價",
     "filters": [],
     "fits": [
       "brita-mypure-gr-600"
@@ -4506,8 +4503,8 @@
         "第 2 道 RO 膜"
       ]
     ],
-    "price": 8100,
-    "priceNote": "BRITA 官方商城原價",
+    "price": 6500,
+    "priceNote": "BRITA 官方商城售價",
     "interval": "約 18–24 個月",
     "filters": [],
     "fits": [

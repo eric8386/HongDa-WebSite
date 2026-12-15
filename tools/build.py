@@ -54,9 +54,9 @@ def line_href():
 
 def price_html(p, big=False):
     if p.get('price'):
-        note = f'<small>{e(p.get("priceNote") or "建議售價")}</small>' if big else ''
-        return f'<span class="price"><em>建議售價</em> NT${p["price"]:,}{note}</span>'
-    return '<span class="price ask"><em>建議售價</em> 請洽 LINE</span>'
+        note = f'<small>{e(p.get("priceNote") or "售價")}</small>' if big else ''
+        return f'<span class="price"><em>售價</em> NT${p["price"]:,}{note}</span>'
+    return '<span class="price ask"><em>價格</em> 請洽 LINE</span>'
 
 # ---------- icons ----------
 ICONS = {
@@ -379,7 +379,7 @@ def build_home():
     ]
     pains_html = ''.join(f'<a class="pain" href="{h}">{ic(i)}<div><h3>{e(t)}</h3><p>{e(d)}</p></div>{ic("arrow", "ic go")}</a>' for i, t, d, h in pains)
     why = [
-        ('tag', '建議售價公開', '產品頁直接標示建議售價或詢價方式，安裝與清洗依現場透明報價。'),
+        ('tag', '售價公開', '產品頁直接標示售價或詢價方式，安裝與清洗依現場透明報價。'),
         ('list', '多品牌比較', '、'.join(b['name'].split(' ')[0] for b in SITE['brands']) + '，依需求挑選，不綁單一品牌。'),
         ('check', '施工流程公開', '每項服務都列出完整步驟，施工前先說清楚做什麼、要多久。'),
         ('care', '到期主動提醒', '濾心更換、水塔清洗時間到了，用 LINE 提醒你，不用自己記。'),
@@ -404,7 +404,7 @@ def build_home():
         <a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
         <a class="btn btn-primary btn-lg" href="#finder">3 步驟找出適合方案 {ic("arrow")}</a>
       </div>
-      <ul class="hero-points"><li>{ic("check")}建議售價公開</li><li>{ic("check")}{len(SITE["brands"])} 大品牌比較</li><li>{ic("check")}台南到府服務</li></ul>
+      <ul class="hero-points"><li>{ic("check")}售價公開</li><li>{ic("check")}{len(SITE["brands"])} 大品牌比較</li><li>{ic("check")}台南到府服務</li></ul>
     </div>
     <div class="hero-tiles">
       {hero_tiles()}
@@ -490,7 +490,7 @@ def build_products():
   <div class="empty" hidden><p>這個分類的產品整理中，歡迎加 LINE 詢問。</p><a class="btn btn-line" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 詢問</span></a></div>
 </div></section>
 {cta_band()}'''
-    page('/products/', '淨水設備型錄：直輸 RO、淨熱一體機、全戶淨水、全戶軟水、廚下加熱器', '台南淨水設備型錄：直輸 RO、淨熱一體機、廚下加熱器、全戶淨水、全戶軟水與濾心耗材，含規格、安裝條件與建議售價。',
+    page('/products/', '淨水設備型錄：直輸 RO、淨熱一體機、全戶淨水、全戶軟水、廚下加熱器', '台南淨水設備型錄：直輸 RO、淨熱一體機、廚下加熱器、全戶淨水、全戶軟水與濾心耗材，含規格、安裝條件與售價。',
          body, active='/products/', crumbs=[(None, '品牌商品')])
     for c in SITE['categories']:
         build_category(c)
@@ -552,7 +552,7 @@ def build_product(p):
         srows = ''.join(f'<tr{" class=cur" if x["id"] == p["id"] else ""}><td>' + (e(x["model"]) if x["id"] == p["id"] else f'<a href="/products/{x["id"]}.html">{e(x["model"])}</a>')
                         + f'</td><td>{e(spec(x, "樹脂量"))}</td><td>{("NT$" + format(x["price"], ",")) if x.get("price") else "洽詢"}</td></tr>' for x in sib)
         series_block = (f'<section class="pd-sec"><h2>{ic("list")}同系列比較</h2><p>{e(p.get("seriesNote", ""))}</p>'
-                        f'<div class="table-wrap"><table class="tbl series-tbl"><thead><tr><th>型號</th><th>樹脂量</th><th>建議售價</th></tr></thead><tbody>{srows}</tbody></table></div></section>')
+                        f'<div class="table-wrap"><table class="tbl series-tbl"><thead><tr><th>型號</th><th>樹脂量</th><th>售價</th></tr></thead><tbody>{srows}</tbody></table></div></section>')
         same = [x for x in same if x.get('series') != p['series']] or same
     src = f'<p class="note">資料來源：<a href="{e(p["source"])}" target="_blank" rel="noopener">{e(p["sourceText"])}</a>。規格依公開資料整理，實際以原廠與現場評估為準。</p>' if p.get('source') else ''
     svc = next((s for s in SERVICES if s.get('category') == p['cat']), None)
@@ -590,7 +590,7 @@ def build_product(p):
     base_model = p['model'].split('（')[0].split('/')[0].strip()
     ptitle = p['name'] if base_model.upper() in p['name'].upper() else f'{p["name"]}（{p["model"]}）'
     pdesc = f'{p["name"]}：{p["summary"]}'
-    if len(pdesc) < 70: pdesc += ' 台南安裝、規格與建議售價。'
+    if len(pdesc) < 70: pdesc += ' 台南安裝、規格與售價。'
     page(f'/products/{p["id"]}.html', f'{ptitle}｜{SITE["short"]}', pdesc,
          body, active='/products/', crumbs=[('/products/', '品牌商品'), (cat_url(c['key']), c['short']), (None, p['model'])],
          ld=ld, og_image=p['image'] or None, og_type='product', full_title=True)
@@ -634,7 +634,7 @@ def build_category(c):
             + '</aside>')
     body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">品牌商品</span><h1>{e(c["name"])}</h1>'
             f'<p>{e(c["desc"])}</p>'
-            f'<ul class="cat-facts"><li><b>{len(items)}</b><span>款機型</span></li><li><b>{len(brands)}</b><span>個品牌</span></li><li><b>{rng}</b><span>建議售價區間</span></li></ul>'
+            f'<ul class="cat-facts"><li><b>{len(items)}</b><span>款機型</span></li><li><b>{len(brands)}</b><span>個品牌</span></li><li><b>{rng}</b><span>售價區間</span></li></ul>'
             f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{e(ask)}">{ic("line")}<span>LINE 預約諮詢</span></a>{fl_link}</div>'
             f'{sub_jump}</div></section>'
             f'<section class="sec sec-tight"><div class="wrap cat-layout"><div data-catalog>'
@@ -756,7 +756,7 @@ def build_filters():
     remind = '您好，我想登記濾心更換提醒，我的機型是：'
     body = (f'<section class="page-hero"><div class="wrap">'
             f'<span class="eyebrow">濾心專區</span><h1>依機型找濾心，定期更換</h1>'
-            f'<p>先找到你家的機型，就能看到對應的濾心型號、建議更換週期與建議售價。不確定自己的機型？拍下機身型號標籤傳 LINE，我們幫你確認。</p>'
+            f'<p>先找到你家的機型，就能看到對應的濾心型號、建議更換週期與售價。不確定自己的機型？拍下機身型號標籤傳 LINE，我們幫你確認。</p>'
             f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{ask}">{ic("line")}<span>傳機身照片確認濾心</span></a>'
             f'<a class="btn btn-ghost" href="/services/maintenance.html">到府換濾心服務</a></div>'
             f'<div class="frow fm-jump" aria-label="依類型跳到">{jumps}</div></div></section>'
@@ -768,7 +768,7 @@ def build_filters():
             f'<div><h2>濾心到期，LINE 提醒你</h2><p>加入 LINE 並告訴我們機型與安裝日期，濾心快到期時我們會主動提醒，不用自己記。</p></div>'
             f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{remind}">{ic("line")}<span>登記換濾心提醒</span></a></div></section>')
     page('/filters/', '濾心專區：依機型查詢淨水器濾心與更換週期',
-         '依機型查詢直輸 RO、淨熱一體機、全戶淨水與軟水設備的對應濾心型號、更換週期與建議售價，台南到府換濾心。',
+         '依機型查詢直輸 RO、淨熱一體機、全戶淨水與軟水設備的對應濾心型號、更換週期與售價，台南到府換濾心。',
          body, active='/filters/', crumbs=[(None, '濾心專區')])
 
 # ---------- brands ----------
@@ -790,7 +790,7 @@ def build_brands():
         cards += (f'<a class="br-card" href="/brands/{b["slug"]}.html">{img_html(img, b["name"])}<span class="br-t"><b>{e(b["name"])}</b>'
                   f'<small>{cats_txt}・共 {len(items)} 項</small></span></a>')
     body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">品牌介紹</span><h1>依品牌瀏覽淨水設備</h1>'
-            f'<p>整理 {len(SITE["brands"])} 個品牌的淨水設備與濾心耗材。產品規格依各品牌公開資料整理，建議售價以原廠公告為準。</p></div></section>'
+            f'<p>整理 {len(SITE["brands"])} 個品牌的淨水設備與濾心耗材。產品規格依各品牌公開資料整理，售價以品牌官方通路公告為準。</p></div></section>'
             f'<section class="sec sec-tight"><div class="wrap br-grid">{cards}</div></section>{cta_band()}')
     page('/brands/', '淨水品牌介紹：依品牌瀏覽淨水器、軟水機與濾心',
          '依品牌瀏覽 EVERPOLL、3M、BRITA、CLACK、AQUACLiO 等淨水設備與濾心耗材，台南安裝與保養。',
@@ -815,7 +815,7 @@ def build_brands():
                 f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head"><h2>其他品牌</h2></div><div class="brand-links">{others}</div></div></section>'
                 f'{cta_band()}')
         ld = {"@context": "https://schema.org", "@type": "Brand", "name": b['name'], "url": DOMAIN + f'/brands/{b["slug"]}.html'}
-        page(f'/brands/{b["slug"]}.html', f'{b["name"]} 淨水設備與濾心', f'{b["name"]}：{b.get("desc", "")} 台南安裝、規格與建議售價。',
+        page(f'/brands/{b["slug"]}.html', f'{b["name"]} 淨水設備與濾心', f'{b["name"]}：{b.get("desc", "")} 台南安裝、規格與售價。',
              body, active='/products/', crumbs=[('/products/', '品牌商品'), ('/brands/', '品牌介紹'), (None, b['name'])], ld=ld)
 
 ART_CATS = ['選購指南', '濾心與保養', '安裝與空間規劃', '故障排查', '水質知識', '台南在地']
@@ -886,7 +886,7 @@ def build_static():
     <p>{e(SITE["short"])}專注在居家用水的完整解決方案：從水塔、自來水管路的清洗，到全戶淨水、全戶軟水，再到廚房的直輸 RO 與廚下加熱器，以及後續的濾心更換與保養。</p>
     <p>每個家庭的水質、房型與預算都不一樣。我們的做法是先了解你家的狀況，必要時先到府實地勘查，再建議真正需要的設備，避免花冤枉錢。</p>
     <h2>我們的原則</h2>
-    <ul><li>產品標示建議售價，服務依現場透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
+    <ul><li>產品標示售價，服務依現場透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
   </div>
   <div class="hl-box"><h2 class="h-sm">銷售品牌</h2><ul class="brand-list">{brands}</ul></div>
 </div></section>{cta_band()}'''
