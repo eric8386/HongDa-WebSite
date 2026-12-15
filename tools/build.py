@@ -281,9 +281,15 @@ def img_html(src, alt, cls='', lazy=True):
     dim = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
     return f'<img class="{cls}" src="{a(use)}" alt="{e(alt)}"{dim}{lz} decoding="async">'
 
-def banner_html(src, alt):
-    """寬版圓角情境橫幅（lazy），樣式見 site.css .banner"""
-    return f'<figure class="banner">{img_html(src, alt, "banner-img")}</figure>'
+def banner_html(src, alt, cls=''):
+    """寬版圓角情境橫幅（lazy），樣式見 site.css .banner；cls 可加 is-wide 等修飾類別"""
+    extra = f' {cls}' if cls else ''
+    return f'<figure class="banner{extra}">{img_html(src, alt, "banner-img")}</figure>'
+
+def eyebrow(zh, en=''):
+    """區塊小標：中文 + 選填英文（data-en，由 CSS ::before 顯示）；zh 需已跳脫"""
+    de = f' data-en="{e(en)}"' if en else ''
+    return f'<span class="eyebrow"{de}>{zh}</span>'
 
 def product_card(p):
     c = CATS[p['cat']]
@@ -455,7 +461,7 @@ def build_home():
     hero_p2 = PBY.get('everpoll-jh-r3000') or PRODUCTS[1]
     trust = ''
     if SITE['cases'] or SITE['reviews'] or SITE['certifications']:
-        trust = '<section class="sec"><div class="wrap"><div class="sec-head"><span class="eyebrow">實績與評價</span><h2>客戶怎麼說</h2></div></div></section>'
+        trust = f'<section class="sec"><div class="wrap"><div class="sec-head">{eyebrow("實績與評價", "REVIEWS")}<h2>客戶怎麼說</h2></div></div></section>'
     body = f'''
 <section class="hero">
   <div class="wrap hero-grid">
@@ -475,13 +481,13 @@ def build_home():
 </section>
 
 <section class="sec sec-pains"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">常見困擾</span><h2>你家也有這些用水問題嗎？</h2></div>
+  <div class="sec-head">{eyebrow("常見困擾", "CONCERNS")}<h2>你家也有這些用水問題嗎？</h2></div>
   {banner_html('assets/img/banner-water-problems-v1.webp', '居家用水常見問題示意')}
   <div class="pains">{pains_html}</div>
 </div></section>
 
 <section class="sec sec-flow"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">全屋用水路徑</span><h2>水從水塔流到你的杯子，每一段都需要照顧</h2><p>點選每個階段，看看可以怎麼改善。</p></div>
+  <div class="sec-head">{eyebrow("全屋用水路徑", "WATER PATH")}<h2>水從水塔流到你的杯子，每一段都需要照顧</h2><p>點選每個階段，看看可以怎麼改善。</p></div>
   <div class="flow" data-flow-root>
     <ol class="flow-track">{nodes}</ol>
     <div class="flow-detail" aria-live="polite"></div>
@@ -489,34 +495,35 @@ def build_home():
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head row"><div><span class="eyebrow">服務項目</span><h2>安裝、清洗、保養一次到位</h2></div><a class="link" href="/services/">所有服務 {ic("arrow")}</a></div>
+  <div class="sec-head row"><div>{eyebrow("服務項目", "SERVICES")}<h2>安裝、清洗、保養一次到位</h2></div><a class="link" href="/services/">所有服務 {ic("arrow")}</a></div>
   <div class="s-grid">{"".join(service_card(s, ph=True) for s in SERVICES)}</div>
 </div></section>
 
-<section class="sec sec-soft"><div class="wrap">
-  <div class="sec-head row"><div><span class="eyebrow">產品分類</span><h2>依用途挑選淨水設備</h2></div><a class="link" href="/products/">看全部品牌商品 {ic("arrow")}</a></div>
+<section class="sec sec-tint"><div class="wrap">
+  <div class="sec-head row"><div>{eyebrow("產品分類", "CATEGORIES")}<h2>依用途挑選淨水設備</h2></div><a class="link" href="/products/">看全部品牌商品 {ic("arrow")}</a></div>
   <div class="cats">{cats}</div>
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head row"><div><span class="eyebrow">熱門機型</span><h2>常被詢問的推薦機型</h2></div><a class="link" href="/products/">更多機型 {ic("arrow")}</a></div>
+  <div class="sec-head row"><div>{eyebrow("熱門機型", "PRODUCTS")}<h2>常被詢問的推薦機型</h2></div><a class="link" href="/products/">更多機型 {ic("arrow")}</a></div>
   <div class="p-grid feat">{"".join(product_card(p) for p in feat)}</div>
 </div></section>
 
 <section class="sec sec-dark"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">服務流程</span><h2>從諮詢到完工，每一步都清楚</h2></div>
+  <div class="sec-head">{eyebrow("服務流程", "PROCESS")}<h2>從諮詢到完工，每一步都清楚</h2></div>
   <ol class="process timeline">{proc_html}</ol>
   <div class="process-cta"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a></div>
 </div></section>
 
-<section class="sec" id="finder"><div class="wrap finder-wrap">
-  <div class="finder-copy"><span class="eyebrow">互動選購</span><h2>3 步驟，找出適合你家的淨水方案</h2><p>回答三個問題，立即看到建議組合；結果可以直接傳到 LINE，讓我們幫你進一步評估。</p>
+<section class="sec sec-finder" id="finder"><div class="wrap finder-wrap">
+  <div class="finder-copy">{eyebrow("互動選購", "FINDER")}<h2>3 步驟，找出適合你家的淨水方案</h2><p>回答三個問題，立即看到建議組合；結果可以直接傳到 LINE，讓我們幫你進一步評估。</p>
     <ol class="finder-steps">{finder_steps}</ol></div>
   {QUIZ}
 </div></section>
 
 <section class="sec sec-warm"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">為什麼選擇{e(SITE["short"])}</span><h2>把每一分錢花在真正需要的地方</h2></div>
+  <div class="sec-head">{eyebrow("為什麼選擇" + e(SITE["short"]), "WHY US")}<h2>把每一分錢花在真正需要的地方</h2></div>
+  {banner_html('assets/img/banner-whole-house-v1.webp', '全戶淨水與軟水情境示意', 'is-wide')}
   <div class="trust-grid">
     <div class="trust-about">{about_img}
       <h3>關於{e(SITE["short"])}</h3><p class="trust-slogan">{e(SITE.get("slogan", ""))}</p><p>{e(SITE["description"])}</p>
@@ -528,7 +535,7 @@ def build_home():
 </div></section>
 {trust}
 <section class="sec"><div class="wrap narrow">
-  <div class="sec-head"><span class="eyebrow">常見問題</span><h2>選購前最常被問的問題</h2></div>
+  <div class="sec-head">{eyebrow("常見問題", "FAQ")}<h2>選購前最常被問的問題</h2></div>
   {faq_html(SITE["faqs"][:5])}
   <p class="center"><a class="link" href="/faq.html">看全部常見問題 {ic("arrow")}</a></p>
 </div></section>

@@ -22,6 +22,9 @@
   --radius-xs:8px;--radius-lg:24px;--radius-pill:999px;
   /* 陰影（海軍藍色調） */
   --shadow-md:0 14px 36px -18px rgba(12,31,61,.32);--shadow-lg:0 24px 60px -28px rgba(12,31,61,.40);
+  --shadow-card:0 1px 2px rgba(12,31,61,.04),0 8px 22px -14px rgba(12,31,61,.18); /* 卡片休息狀態的柔和陰影 */
+  /* 首頁淡藍區塊底色 */
+  --bg-tint:#e9f0f9;--bg-tint-2:#e3ecf7;
   /* 字級（桌機→手機以 clamp 縮放） */
   --fs-display:clamp(32px,4.4vw,52px);--fs-h1:clamp(28px,3.6vw,40px);--fs-h2:clamp(26px,3.2vw,36px);
   --fs-h3:20px;--fs-h4:17px;--fs-lead:18px;--fs-body:16px;--fs-small:14px;--fs-caption:13px;--fs-eyebrow:13px;
@@ -704,7 +707,7 @@ button{font:inherit;cursor:pointer}
   .mobile-bar .mb-line{background:var(--line);color:#fff}
   .mobile-bar .mb-line .ic{color:#fff}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:hover,.p-card:hover,.s-card:hover,.cat-card:hover,.art-card:hover,.br-card:hover,.pain:hover,.he:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:hover,.p-card:hover,.s-card:hover,.cat-card:hover,.art-card:hover,.br-card:hover,.pain:hover,.he:hover,.trust-brands .brand-links a:hover{transform:none}}
 
 /* brand pages */
 .brand-links{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:18px;font-size:14px}
@@ -809,3 +812,39 @@ button{font:inherit;cursor:pointer}
 /* article tables */
 .prose .table-wrap{margin:18px 0}
 .tbl caption{caption-side:bottom;text-align:left;font-size:13px;color:var(--ink-2);padding-top:8px}
+
+/* ===== 首頁視覺加強（2026-12）：淡藍區塊底色、卡片陰影、英文小標、品牌膠囊、寬版橫幅 ===== */
+/* 1) 產品分類區：水波紋理＋淡白光暈＋淡藍漸層（不動共用 .sec-soft） */
+.sec-tint{background:
+  radial-gradient(720px 320px at 85% 0,rgba(255,255,255,.75),transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48' viewBox='0 0 160 48'%3E%3Cpath d='M0 12c20-10 60-10 80 0s60 10 80 0M0 36c20-10 60-10 80 0s60 10 80 0' fill='none' stroke='%230a4fb4' stroke-opacity='.06' stroke-width='2'/%3E%3C/svg%3E") 0 0/160px 48px repeat,
+  linear-gradient(180deg,#edf3fa,var(--bg-tint-2))}
+/* 互動選購區：淡藍漸層 */
+.sec-finder{background:linear-gradient(180deg,#f4f8fd,var(--bg-tint))}
+/* 直接放在淡藍底上的說明文字改用 --ink-2，對比 ≥4.5:1 */
+.sec-tint .sec-head p,.sec-finder .sec-head p,.sec-finder .finder-copy p{color:var(--ink-2)}
+.sec-finder .finder-steps span{background:#fff;box-shadow:var(--shadow-card)}
+
+/* 2) 卡片休息狀態陰影、hover 用 --shadow-md */
+.pain,.s-card,.cat-card,.p-card,.why,.faq,.art-card,.br-card,.fm,.pd-sec{box-shadow:var(--shadow-card)}
+.pain:hover,.s-card:hover,.cat-card:hover,.p-card:hover,.art-card:hover,.br-card:hover{box-shadow:var(--shadow-md)}
+/* 圖示磚：淡藍漸層＋內側高光 */
+.pain>.ic,.s-ic{background:linear-gradient(145deg,#f1f7ff,#d5e5fa);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(10,79,180,.08)}
+.s-card.has-img .s-ic{background:#fff;box-shadow:var(--shadow-sm)}
+.p-photo{background:linear-gradient(180deg,#fff,#f6f9fd)}
+.faq[open]{border-color:#c5d6ec;box-shadow:var(--shadow-md)}
+.faq[open] summary{background:linear-gradient(180deg,#f6f9fd,#fff)}
+.q-opts span{background:#fff;box-shadow:0 1px 2px rgba(12,31,61,.05)}
+.q-opts input:checked+span{background:var(--soft)}
+
+/* 3) 英文小標：data-en 由 ::before 顯示（替代文字為空，不被螢幕閱讀器重複念） */
+.eyebrow[data-en]::before{content:attr(data-en);content:attr(data-en)/'';display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.24em;color:var(--water-ink);padding-right:40px;margin-right:12px;vertical-align:1px;background:linear-gradient(var(--water),var(--water)) right center/28px 1px no-repeat}
+.sec-dark .eyebrow[data-en]::before{color:var(--aqua);background-image:linear-gradient(var(--aqua),var(--aqua))}
+
+/* 4) 首頁銷售品牌膠囊 */
+.trust-brands .brand-links a{background:linear-gradient(180deg,#fff,#f3f7fc);border:1px solid #cddbec;box-shadow:0 1px 2px rgba(12,31,61,.06),0 4px 12px -8px rgba(12,31,61,.25);color:var(--navy);font-weight:700;transition:transform .15s,box-shadow .15s,border-color .15s,color .15s}
+.trust-brands .brand-links a:hover{transform:translateY(-1px);border-color:var(--brand-2);color:var(--brand);box-shadow:0 2px 4px rgba(12,31,61,.08),0 8px 18px -10px rgba(12,31,61,.3)}
+/* 寬版橫幅：桌機 12:5、手機 16:9，桌機取景上移以保留髮頂與底部圖說 */
+.banner.is-wide .banner-img{aspect-ratio:12/5;height:auto;object-fit:cover;object-position:50% 25%}
+@media (max-width:640px){.banner.is-wide .banner-img{aspect-ratio:16/9}}
+@media (prefers-reduced-motion:reduce){.trust-brands .brand-links a:hover{transform:none}}

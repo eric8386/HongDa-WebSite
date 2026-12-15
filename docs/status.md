@@ -13,6 +13,7 @@
 - 文章封面：14 篇各一張對應標題的 GPT 情境圖（不重複），Codex 後製 1200×675 WebP、Claude 接線 data/articles.json cover 欄位；第 1 篇（選購指南）已重做 v2：用網站實際商品圖（BRITA GR600、愛科 EP-168 PLUS、愛科 FH-301）由 GPT 合成廚房情境背景
 - 名片藍色水滴 H logo 提取換上 header／footer；favicon 換新（favicon-32.png＋apple-touch-icon）
 - 無品牌標語橫幅四張上站（首頁常見困擾、全戶淨水服務頁、軟水分類頁、水質知識頁）
+- 首頁精緻度提升：產品分類區淡藍水波紋理底、互動選購漸層底、全站卡片柔和陰影與圖示磚漸層、各區塊英文小眉標＋細線、品牌膠囊淡底陰影、為什麼選擇區補全戶淨水橫幅（Claude 實作、Codex 審查修正橫幅裁切、Claude SEO 檢查通過）
 - .codex-attachments 已檢查無敏感資料，維持歷史
 
 ## 待決定／待提供
@@ -23,4 +24,4 @@
 - 階段 7 合併 main 上線（須朱世文同意，合併前同步 main、衝突列出）
 
 ## 約束
-只改 design-update、不自行合併；產出連同 HTML 提交並實際打開預覽目視檢查；AI 圖僅示意、產品用官方照、有品牌圖不用；圖片一律 GPT 處理、Codex 後製、Claude 接線，Muse 審核並統一提交；網站走清新淺色路線；不主動查 GPT 額度。
+只改 design-update、不自行合併；產出連同 HTML 提交並實際打開預覽目視檢查；AI 圖僅示意、產品用官方照、有品牌圖不用；情境圖／服務圖／icon 由 Codex 生成並處理、Muse 逐張審查，主視覺由朱世文決定，Mac ChatGPT 為備案，生圖前確認需求清楚避免重複生成；網站走清新淺色路線；不主動查 GPT 額度。
