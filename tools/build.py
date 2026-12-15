@@ -204,7 +204,8 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
   <meta property="og:url" content="{e(canonical)}">
   {f'<meta property="og:image" content="{e(ogimg)}">' if ogimg else ''}
   <meta name="theme-color" content="#0a4fb4">
-  <link rel="icon" href="{a("assets/img/favicon.svg")}" type="image/svg+xml">
+  <link rel="icon" href="{a("assets/img/favicon-32.png")}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{a("assets/img/favicon-180.png")}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">

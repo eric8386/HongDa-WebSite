@@ -1,6 +1,7 @@
 [
   {
     "slug": "how-to-choose-water-purifier",
+    "cover": "/assets/img/cover-how-to-choose-water-purifier-v1.webp",
     "title": "直輸 RO、廚下加熱器、全戶淨水怎麼選？一次看懂三種設備",
     "desc": "用「喝的水」和「用的水」兩個角度，快速分辨直輸 RO、廚下加熱器與全戶淨水的差別與適用情境。",
     "date": "2026-11-17",
@@ -73,6 +74,7 @@
   },
   {
     "slug": "water-softener-guide",
+    "cover": "/assets/img/cover-water-softener-guide-v1.webp",
     "title": "軟水機適合誰？水垢、熱水器與皮膚乾澀的關係",
     "desc": "水垢來自水中的鈣鎂離子。了解軟水機的原理、需要的安裝條件與日常保養，再決定要不要裝。",
     "date": "2026-11-17",
@@ -134,6 +136,7 @@
   },
   {
     "slug": "water-tank-cleaning-guide",
+    "cover": "/assets/img/cover-water-tank-cleaning-guide-v1.webp",
     "title": "水塔多久要清洗一次？台水建議與清洗前的準備",
     "desc": "台灣自來水公司建議水塔、蓄水池至少每半年清洗一次。看懂該洗的訊號、清洗流程與清洗前的準備。",
     "date": "2026-11-17",
@@ -195,6 +198,7 @@
   },
   {
     "slug": "ro-filter-replacement-schedule",
+    "cover": "/assets/img/cover-ro-filter-replacement-schedule-v1.webp",
     "cat": "濾心與保養",
     "title": "RO 濾心多久換一次？各道濾心的更換週期與判斷訊號",
     "desc": "RO 淨水器各道濾心的功能、常見更換週期，以及出水變小、味道改變、TDS 上升等該換濾心的判斷訊號。",
@@ -268,6 +272,7 @@
   },
   {
     "slug": "expired-water-filter-risks",
+    "cover": "/assets/img/cover-expired-water-filter-risks-v1.webp",
     "cat": "濾心與保養",
     "title": "淨水器濾心沒換會怎樣？過期濾心可能帶來的問題",
     "desc": "濾心過期不換，可能出現出水變小、過濾效果下降、滋生細菌與 RO 膜損壞等問題。整理常見狀況與處理方式。",
@@ -335,6 +340,7 @@
   },
   {
     "slug": "combo-vs-ro-plus-heater",
+    "cover": "/assets/img/cover-combo-vs-ro-plus-heater-v1.webp",
     "cat": "選購指南",
     "title": "淨熱一體機和「直輸 RO＋廚下加熱器」差在哪？怎麼選",
     "desc": "淨熱一體機把 RO 過濾與加熱整合在一台主機；RO＋廚下加熱器則是兩台分開。比較空間、電力、出水溫度與保養差異。",
@@ -405,6 +411,7 @@
   },
   {
     "slug": "whole-house-prefilter-types",
+    "cover": "/assets/img/cover-whole-house-prefilter-types-v1.webp",
     "cat": "選購指南",
     "title": "全戶前置過濾器怎麼選：濾心式、手動反沖洗、自動反沖洗差異",
     "desc": "全戶前置過濾器常見有濾心式、手動反沖洗與自動反沖洗三種，整理各自的原理、保養方式與適合情況。",
@@ -485,6 +492,7 @@
   },
   {
     "slug": "water-heater-yellow-water-sediment",
+    "cover": "/assets/img/cover-water-heater-yellow-water-sediment-v1.webp",
     "cat": "故障排查",
     "title": "熱水器流出黃水、有沉積物怎麼辦？先分辨問題出在哪裡",
     "desc": "打開熱水出現黃水或沉積物，可能來自水塔、管線、熱水器或太陽能儲水桶。教你先分辨來源，再決定處理方式。",
@@ -557,6 +565,7 @@
   },
   {
     "slug": "low-water-pressure-faucet-causes",
+    "cover": "/assets/img/cover-low-water-pressure-faucet-causes-v1.webp",
     "cat": "故障排查",
     "title": "水龍頭出水變小、水壓變弱的常見原因與排查方式",
     "desc": "水龍頭出水變小，可能是起泡器堵塞、角閥、前置過濾器、管線鏽垢或加壓設備問題。依範圍一步步排查。",
@@ -627,6 +636,7 @@
   },
   {
     "slug": "water-pipe-cleaning-when-needed",
+    "cover": "/assets/img/cover-water-pipe-cleaning-when-needed-v1.webp",
     "cat": "水質知識",
     "title": "自來水管路要清洗嗎？舊管線的鏽垢、沉積與清洗時機",
     "desc": "自來水管用久了會累積鏽垢、水垢與沉積物。整理需要考慮清洗的訊號、清洗能做到與做不到的事。",
@@ -695,6 +705,7 @@
   },
   {
     "slug": "under-sink-ro-installation-checklist",
+    "cover": "/assets/img/cover-under-sink-ro-installation-checklist-v1.webp",
     "cat": "安裝與空間規劃",
     "title": "安裝 RO 淨水器前，櫥下要準備什麼？空間、電源、排水與龍頭開孔",
     "desc": "安裝直輸 RO 前先確認櫥下空間、插座、進水角閥、排水位置與檯面開孔條件，安裝當天會更順利。",
@@ -784,6 +795,7 @@
   },
   {
     "slug": "tainan-water-hardness",
+    "cover": "/assets/img/cover-tainan-water-hardness-v1.webp",
     "cat": "台南在地",
     "title": "台南的自來水硬度高嗎？用台水公開數據看懂水垢問題",
     "desc": "依台水公開資料，台南 37 區自來水總硬度介於 116–152 mg/L，依 USGS 分級多屬硬水，但低於法規上限 300 mg/L。完整各區數值、與其他縣市比較，以及水垢的因應方式。",
@@ -962,6 +974,7 @@
   },
   {
     "slug": "tainan-water-tank-cleaning",
+    "cover": "/assets/img/cover-tainan-water-tank-cleaning-v1.webp",
     "cat": "台南在地",
     "title": "台南水塔清洗：透天、公寓水塔多久洗一次與清洗前準備",
     "desc": "台水建議水塔至少每半年清洗一次。本文說明台南透天、公寓水塔的清洗時機、颱風停水後注意事項，以及清洗前住戶可以先準備什麼。",
@@ -1041,6 +1054,7 @@
   },
   {
     "slug": "tainan-old-house-pipe-problems",
+    "cover": "/assets/img/cover-tainan-old-house-pipe-problems-v1.webp",
     "cat": "台南在地",
     "title": "台南老透天的水管問題：黃水、水壓小、管垢怎麼處理",
     "desc": "老透天出現黃水、水壓變小，常與鍍鋅鐵管生鏽、管垢或水塔有關。說明管路清洗能改善什麼、何時該換管，以及全戶前置過濾的角色。",
