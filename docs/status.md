@@ -11,6 +11,9 @@
 ## 已完成
 
 - 盤點（docs/inventory.md）：78 商品、11 品牌、6 服務、14 文章。
+- `.codex-attachments` 已停止公開並加入 .gitignore；之前提交的 5 張螢幕照片已檢查，無敏感內容（僅網站開發對話畫面）。
+- build.py `img_size()` 已支援 WebP 尺寸讀取。
+- 縮圖腳本 `tools/make_thumbs.py` 已新增（640px catalog 縮圖）。
 - 視覺改版方案（docs/visual-redesign-spec.md）審核通過，Eric 已決定 §11 六件事。
 - 階段 1 Design Tokens：site.css 統一色彩、字級、按鈕、卡片、價格樣式。
 - 階段 2 分類圖 C-01～C-06：官方照後製 WebP（assets/img/cat-*-v1.webp）。
