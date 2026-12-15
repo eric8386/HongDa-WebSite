@@ -283,6 +283,10 @@ def img_html(src, alt, cls='', lazy=True):
     dim = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
     return f'<img class="{cls}" src="{a(use)}" alt="{e(alt)}"{dim}{lz} decoding="async">'
 
+def banner_html(src, alt):
+    """寬版圓角情境橫幅（lazy），樣式見 site.css .banner"""
+    return f'<figure class="banner">{img_html(src, alt, "banner-img")}</figure>'
+
 def product_card(p):
     c = CATS[p['cat']]
     return f'''<article class="p-card" data-cat="{p["cat"]}" data-brand="{p["brand"]}">
@@ -474,6 +478,7 @@ def build_home():
 
 <section class="sec sec-pains"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">常見困擾</span><h2>你家也有這些用水問題嗎？</h2></div>
+  {banner_html('assets/img/banner-water-problems-v1.webp', '居家用水常見問題示意')}
   <div class="pains">{pains_html}</div>
 </div></section>
 
@@ -700,11 +705,15 @@ def build_category(c):
             + '</aside>')
     # 頁首右側 4:3 代表圖：與首頁分類卡同一張（site.json categories[].image，spec §5.2）；沒有圖就維持單欄
     hero_img = f'<div class="cat-hero-img">{img_html(c["image"], c["name"] + " 代表商品", lazy=False)}</div>' if c.get('image') else ''
+    # 全戶軟水分類頁：標題區下方情境橫幅
+    cat_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-softener-v1.webp", "全戶軟水生活情境示意")}</div></section>'
+                  if c['key'] == 'softener' else '')
     body = (f'<section class="page-hero{" cat-hero" if hero_img else ""}"><div class="wrap"><div class="cat-hero-copy"><span class="eyebrow">品牌商品</span><h1>{e(c["name"])}</h1>'
             f'<p>{e(c["desc"])}</p>'
             f'<ul class="cat-facts"><li><b>{len(items)}</b><span>款機型</span></li><li><b>{len(brands)}</b><span>個品牌</span></li><li><b>{rng}</b><span>建議售價區間</span></li></ul>'
             f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{e(ask)}">{ic("line")}<span>LINE 預約諮詢</span></a>{fl_link}</div>'
             f'{sub_jump}</div>{hero_img}</div></section>'
+            f'{cat_banner}'
             f'<section class="sec sec-tight"><div class="wrap cat-layout"><div data-catalog>'
             f'<div class="filters"><div class="frow" role="group" aria-label="依品牌篩選">{chips}</div></div>'
             f'<p class="result-count" aria-live="polite"></p>'
@@ -771,6 +780,9 @@ def build_service(s):
         photos_html = (f'<section class="sec sec-tight"><div class="wrap narrow">'
                        f'<div class="sec-head"><h2>{e(s.get("photosTitle") or "實際施工照片")}</h2></div>'
                        f'<div class="svc-photos">{items}</div>{note}</div></section>')
+    # whole-house：主圖（首屏）之後的情境橫幅
+    svc_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-whole-house-v1.webp", "全戶淨水與軟水情境示意")}</div></section>'
+                  if s['slug'] == 'whole-house' else '')
     # 選填 intro：服務介紹段落（主圖後、pains 前）
     intro = s.get('intro') or []
     intro_html = (f'<section class="sec sec-tight"><div class="wrap narrow svc-intro"><h2>服務介紹</h2>'
@@ -780,6 +792,7 @@ def build_service(s):
     <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
   {svc_media}
 </div></section>
+{svc_banner}
 {intro_html}
 <section class="sec"><div class="wrap two-col">
   <div><h2 class="h-sm">這些情況，建議安排{e(s["name"])}</h2><ul class="pain-list">{pains}</ul></div>
@@ -954,7 +967,9 @@ def build_knowledge():
         for i, c in enumerate(present))
     body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">水質知識</span><h1>選購與保養前，先看懂這些</h1>'
             f'<p>共 {len(ARTICLES)} 篇，整理淨水、軟水、濾心保養、故障排查與台南在地用水知識。</p>'
-            f'<div class="frow fm-jump">{jumps}</div></div></section>{secs}{cta_band()}')
+            f'<div class="frow fm-jump">{jumps}</div></div></section>'
+            f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-hard-water-v1.webp", "硬水水垢問題示意")}</div></section>'
+            f'{secs}{cta_band()}')
     page('/knowledge/', '水質知識：淨水器選購、濾心保養與水塔清洗', '淨水器怎麼選、濾心多久換、熱水器黃水怎麼辦、水塔多久洗一次？整理選購、保養與台南在地用水知識。',
          body, active='/knowledge/', crumbs=[(None, '水質知識')])
     for x in ARTICLES:

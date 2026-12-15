@@ -154,6 +154,16 @@ button{font:inherit;cursor:pointer}
 .he-svc .he-txt{flex:1}
 .he-go{width:16px;height:16px;color:var(--water-ink)}
 
+/* 寬版情境橫幅（banner_html）：滿寬、圓角，高度依圖片比例 */
+.banner{margin:0 0 32px;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-soft);box-shadow:var(--shadow-sm)}
+.banner-img{display:block;width:100%;height:auto}
+.sec-banner{padding:32px 0 0}
+.sec-banner .banner{margin:0}
+@media (max-width:640px){
+  .banner{border-radius:var(--radius);margin-bottom:24px}
+  .sec-banner{padding-top:20px}
+}
+
 /* pains */
 .pains{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .pain{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:border-color .2s,box-shadow .2s,transform .2s;position:relative}
