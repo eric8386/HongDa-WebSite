@@ -77,7 +77,7 @@ button{font:inherit;cursor:pointer}
 .site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
 .header-inner{display:flex;align-items:center;gap:24px;height:72px}
 .logo{display:flex;align-items:center;gap:10px}
-.logo-mark{width:40px;height:40px}
+.logo-mark{width:40px;height:40px;object-fit:contain}
 .header-tel{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--brand);font-size:15px;padding:6px 8px;white-space:nowrap}
 .header-tel .ic{width:17px;height:17px}
 .slogan{color:#fff;font-weight:700;letter-spacing:.12em;margin-top:16px}

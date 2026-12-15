@@ -85,12 +85,9 @@ def ic(name, cls='ic'):
     fill = 'currentColor' if filled else 'none'
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="{fill}" aria-hidden="true">{ICONS[name]}</svg>'
 
-def logo(gid):
-    return ('<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#2a9df4"/><stop offset="1" stop-color="#0a3f94"/></linearGradient></defs>'
-        '<path d="M32 2.5C32 2.5 8 29.5 8 43.5a24 19.5 0 0 0 48 0C56 29.5 32 2.5 32 2.5z" fill="url(#'+gid+')"/>'
-        '<path d="M21 22h7v31h-7zM36 22h7v31h-7z" fill="#fff"/>'
-        '<path d="M14 42c6-6 12-6 18-1s12 5 18-1" fill="none" stroke="#9fdcff" stroke-width="4.5" stroke-linecap="round"/></svg>')
+def logo(gid=None):
+    # gid 只為相容既有呼叫保留；PNG 圖形不需要 SVG 漸層 id
+    return '<img class="logo-mark" src="/assets/img/logo-mark-v1.png" width="40" height="40" alt="">'
 
 # ---------- layout ----------
 NAV = [
