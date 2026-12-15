@@ -47,3 +47,8 @@
 - 檔名用英文小寫加連字號，最後加版本號（例如 `hero-kitchen-install-v1.webp`）。
 - 處理好的 WebP 放在網站現有的圖片資料夾，不要另外建新的。
 - 原始檔和沒選上的版本放在朱世文 Mac 的 `HONGDA-WEBSITE-ASSETS`，不放進 repo。
+
+## 狀態文件與代理總指揮
+
+- `docs/status.md` 記錄目前任務、已完成項目、待 Eric 決定的事、下一步；Muse 每次回報時同步更新並推上 design-update。控制在一頁內，每次覆寫最新狀態，不寫價格、客戶資料或任何帳號資訊。
+- Muse 無法使用時，由 Claude 依 `docs/workflow.md` 和 `docs/status.md` 代理總指揮：拆步驟、寫驗收標準、派工與審查，遵守本文件所有規則（含不直接改 main、合併／上線／刪檔／付費先問 Eric）。
