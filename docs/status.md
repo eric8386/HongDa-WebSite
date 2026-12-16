@@ -35,6 +35,7 @@
 
 - main 價格／規格同步進 design-update：商品價格、規格與「售價」用詞以 main 為準（35 款變動），版面、圖片、CSS 保留 design-update；全站「建議售價」改「售價」（main 保留的來源說明一處除外）
 - 負責人最後確認五項：YO-50 priceNote 改「綠瓦官網優惠價」（拿掉含標準安裝字樣）；FAQ 保留 design 含安裝版只換用詞；結構化資料 ListPrice 保留（網站價格為牌價）；濾心分類 description 不補字；索引維持 noindex（indexable=false），等負責人確認整站完成再開。負責人授權合併 main 上線
+- 價格字樣定案：泛稱「售價」改「官方售價」（商品頁標籤、信任點「官方售價公開」、分類 SEO、服務說明、含標準安裝說法），priceNote 已指明出處者維持原樣；FAQ 價格回答補「實際價格以 LINE 報價為準」
 
 ## 待決定／待提供
 - assets/source 原圖已移出 git、不隨網站發布，本機保留；git 歷史仍有舊版
