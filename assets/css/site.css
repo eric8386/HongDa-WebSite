@@ -506,6 +506,8 @@ button{font:inherit;cursor:pointer}
 .ba-tag.is-after{background:var(--brand)}
 .ba figcaption{margin-top:var(--sp-3);font-size:var(--fs-caption);color:var(--muted);text-align:center}
 .trust-ba.is-portrait .ba-item{aspect-ratio:3/4}
+.trust-ba.is-wide .ba-grid{grid-template-columns:minmax(0,1fr)}
+.trust-ba.is-wide .ba-item{aspect-ratio:1440/942}
 .cert-photo{max-width:720px;margin:0 auto}
 @media (max-width:640px){.ba-grid{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}}
 /* 實際施工照片相簿（services.json photos） */

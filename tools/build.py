@@ -634,6 +634,9 @@ def build_home():
     <div class="ba-item"><span class="ba-tag">軟水安裝</span>{img_html('assets/img/softener-install-v1.webp', '全戶軟水安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">全戶設備</span>{img_html('assets/img/whole-house-frp-install-v1.webp', '全戶過濾設備安裝實景')}</div>
   </div><figcaption>全戶軟水與全戶過濾設備安裝實景。</figcaption></figure>
+  <figure class="ba trust-ba is-wide"><div class="ba-grid">
+    <div class="ba-item"><span class="ba-tag">軟水完成</span>{img_html('assets/img/softener-piping-v1.webp', '全戶軟水安裝實景，管路整齊配管')}</div>
+  </div><figcaption>全戶軟水安裝實景，管路整齊配管。</figcaption></figure>
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
 {trust}
@@ -836,7 +839,7 @@ def build_category(c):
         'ro': ('assets/img/banner-cat-ro-v1.webp', '廚下直輸 RO 與檯面龍頭情境示意'),
         'combo': ('assets/img/banner-cat-combo-v1.webp', '淨熱一體機龍頭出熱水情境示意'),
         'whole': ('assets/img/banner-cat-whole-v3.webp', '總進水端全戶過濾與軟水設備安裝實景', False),
-        'softener': ('assets/img/banner-cat-softener-v2.webp', '全戶軟水機安裝實景，管路整齊配管', False),
+        'softener': ('assets/img/banner-softener-v1.webp', '全戶軟水生活情境示意'),
         'drink': ('assets/img/banner-cat-drink-v1.webp', '廚下加熱器龍頭與飲水情境示意'),
         'filter': ('assets/img/banner-cat-filter-v1.webp', '更換淨水器濾心情境示意'),
     }
