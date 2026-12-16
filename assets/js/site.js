@@ -133,6 +133,7 @@
     whole: { t: '全戶前置過濾', d: '總進水端攔截泥沙鐵鏽，保護全屋設備', h: '/products/whole-house/' },
     soft: { t: '全戶軟水機', d: '降低硬度，減少熱水器與衛浴水垢', h: '/products/water-softener/' },
     tank: { t: '水塔清洗', d: '建議至少每半年清洗一次', h: '/services/tank-cleaning.html' },
+    tankApt: { t: '水塔清洗（請管委會安排）', d: '公寓大樓共用水塔，由管委會統一安排清洗；可請管委會加 LINE 聯絡我們', h: '/services/tank-cleaning.html' },
     pipe: { t: '自來水管路清洗', d: '清除管內鏽垢與沉積物', h: '/services/pipe-cleaning.html' },
     test: { t: 'LINE 預約諮詢', d: '到府看過用水與管路狀況，再建議適合的設備', h: '/contact.html' }
   };
@@ -143,6 +144,8 @@
     else if (a.need === 'tank') out = a.home === 'house' ? [R.tank, R.pipe, R.whole] : [R.tank, R.pipe];
     else out = a.budget === 'low' ? [R.test, R.ro, R.tank]
       : a.home === 'house' ? [R.whole, R.soft, R.ro, R.tank] : [R.ro, R.whole, R.tank];
+    /* 公寓／大樓的水塔是共用的，住戶無法自行安排清洗 */
+    if (a.home !== 'house') out = out.map(function (r) { return r === R.tank ? R.tankApt : r; });
     if (a.budget === 'unsure' && out.indexOf(R.test) < 0) out.push(R.test);
     return out;
   }
