@@ -17,7 +17,7 @@
   --gold-ink:#8a5d0c;--gold-soft:#fdf6e7;
   --navy-hover:#13305c;
   /* 中性色 */
-  --text:var(--ink);--text-2:var(--ink-2);--bg-soft:var(--soft);--bg-soft-2:var(--soft-2);--bg-warm:#f7f2ea;--mist:#edf3f9;
+  --text:var(--ink);--text-2:var(--ink-2);--bg-soft:var(--soft);--bg-soft-2:var(--soft-2);--bg-warm:#f5f0e8;--bg-warm-soft:#f8f4ee;--mist:#e9eff4;--mist-soft:#f0f3f6;--section-blend:#eeefec;
   /* 功能色 */
   --focus:var(--aqua);--danger:#b4471f;
   /* 圓角 */
@@ -26,7 +26,7 @@
   --shadow-md:0 14px 36px -18px rgba(12,31,61,.32);--shadow-lg:0 24px 60px -28px rgba(12,31,61,.40);
   --shadow-card:0 1px 2px rgba(12,31,61,.04),0 10px 24px -15px rgba(12,31,61,.23); /* 卡片休息狀態的柔和陰影 */
   /* 首頁淡藍區塊底色 */
-  --bg-tint:#e9f0f9;--bg-tint-2:#e3ecf7;
+  --bg-tint:#e8eef4;--bg-tint-2:#e2e9f0;
   /* 字級（桌機→手機以 clamp 縮放） */
   --fs-display:clamp(32px,4.4vw,52px);--fs-h1:clamp(28px,3.6vw,40px);--fs-h2:clamp(26px,3.2vw,36px);
   --fs-h3:20px;--fs-h4:17px;--fs-lead:18px;--fs-body:16px;--fs-small:14px;--fs-caption:13px;--fs-eyebrow:13px;
@@ -115,21 +115,21 @@ button{font:inherit;cursor:pointer}
 /* sections */
 .sec{padding:88px 0}
 .sec-tight{padding:40px 0 80px}
-.sec-soft{background:var(--mist)}
+.sec-soft{background:linear-gradient(180deg,var(--section-blend),var(--mist) 64px,var(--mist) calc(100% - 64px),var(--section-blend))}
 /* sec-dark 是模板沿用的流程區名稱。首頁暖底，關於頁接在白底介紹之後。 */
-.sec-dark{background:var(--bg-warm)}
-.about-main+.sec-dark{background:var(--mist)}
+.sec-dark{background:linear-gradient(180deg,#fff,var(--bg-warm) 64px,var(--bg-warm) calc(100% - 64px),var(--section-blend))}
+.about-main+.sec-dark{background:linear-gradient(180deg,var(--section-blend),var(--mist) 64px,var(--mist) calc(100% - 64px),var(--section-blend))}
 main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 
 /* 內頁列表用米底，連續群組（品牌、濾心）穿插白底；知識頁前兩區為頁首與橫幅，其後三色循環。 */
 .page-hero~.sec-tight:not(.about-main,[id^="k-"]):nth-of-type(even),
-.cat-hero+.sec-banner+.sec-tight{background:var(--bg-warm)}
-.sec-tight[id^="k-"]:nth-of-type(3n){background:var(--bg-warm)}
-.sec-tight[id^="k-"]:nth-of-type(3n+1){background:var(--mist)}
+.cat-hero+.sec-banner+.sec-tight{background:linear-gradient(180deg,var(--section-blend),var(--bg-warm) 64px,var(--bg-warm) calc(100% - 64px),var(--section-blend))}
+.sec-tight[id^="k-"]:nth-of-type(3n){background:linear-gradient(180deg,var(--section-blend),var(--bg-warm) 64px,var(--bg-warm) calc(100% - 64px),var(--section-blend))}
+.sec-tight[id^="k-"]:nth-of-type(3n+1){background:linear-gradient(180deg,var(--section-blend),var(--mist) 64px,var(--mist) calc(100% - 64px),var(--section-blend))}
 /* 服務介紹和施工照片留白，施工流程與相關產品之間留白給報價表。 */
-.svc-hero~.sec:has(>.two-col),.svc-hero~.sec:has(.faq-list){background:var(--bg-warm)}
+.svc-hero~.sec:has(>.two-col),.svc-hero~.sec:has(.faq-list){background:linear-gradient(180deg,var(--section-blend),var(--bg-warm) 64px,var(--bg-warm) calc(100% - 64px),var(--section-blend))}
 .svc-hero~.sec:has(>.svc-intro){padding-block:clamp(36px,5vw,64px)}
-.svc-hero+.sec-banner{background:var(--bg-warm)}
+.svc-hero+.sec-banner{background:linear-gradient(180deg,var(--section-blend),var(--bg-warm) 48px,var(--bg-warm) calc(100% - 48px),#fff)}
 .sec-head{margin-bottom:40px;max-width:720px}
 .sec-head.row{display:flex;justify-content:space-between;align-items:flex-end;max-width:none;gap:20px}
 .sec-head h2{font-size:var(--fs-h2);font-weight:900}
@@ -199,7 +199,7 @@ main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 .pain .go{position:absolute;right:16px;bottom:16px;width:18px;height:18px;color:var(--brand-2);background:none;padding:0}
 
 /* flow */
-.sec-flow{background:linear-gradient(180deg,var(--mist),var(--soft))}
+.sec-flow{background:linear-gradient(180deg,var(--section-blend),var(--mist) 64px,var(--mist) calc(100% - 64px),#fff)}
 .flow{background:#fff;border:1px solid var(--border);border-radius:24px;padding:28px;box-shadow:var(--shadow-sm)}
 .flow-track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;position:relative}
 /* 水管線：實心管線＋內側水流虛線（純 CSS，不用圖片） */
@@ -239,7 +239,7 @@ main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 .p-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:#c5d6ec}
 .p-card[hidden]{display:none}
 .p-grid.feat{grid-template-columns:repeat(3,1fr)}
-.sec-pains{background:var(--bg-warm);padding-top:24px}
+.sec-pains{background:linear-gradient(180deg,#fff,var(--bg-warm) 64px,var(--bg-warm) calc(100% - 64px),var(--section-blend));padding-top:24px}
 .p-link{display:flex;flex-direction:column;height:100%}
 .p-photo{position:relative;aspect-ratio:1/1;background:#fff;border-bottom:1px solid var(--border)}
 .p-photo img{width:100%;height:100%;object-fit:contain;padding:8%;mix-blend-mode:multiply}
@@ -349,7 +349,7 @@ main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 .why h3{font-size:18px;font-weight:700}
 .why p{color:var(--muted);font-size:14.5px;margin-top:6px}
 /* 品牌介紹＋信任區塊（spec §4.9）：左介紹、右 4 張理由卡、下方文字品牌名 */
-.sec-warm{background:var(--bg-warm)}
+.sec-warm{background:linear-gradient(180deg,var(--section-blend),var(--bg-warm) 64px,var(--bg-warm) calc(100% - 64px),#fff)}
 .trust-grid{display:grid;grid-template-columns:5fr 7fr;gap:40px;align-items:start}
 .trust-about{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .trust-about h3{font-size:22px;font-weight:900}
@@ -379,8 +379,8 @@ main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 
 /* cta band */
 /* 頁尾 CTA（spec §4.11）：三欄＝標題說明｜3 個小步驟｜QR＋LINE 按鈕＋電話 */
-.cta-band{background:linear-gradient(115deg,#faf6ef,var(--bg-warm));padding:64px 0}
-:is(.sec-tight,.pd-body)+.cta-band,.svc-hero~.cta-band{background:linear-gradient(115deg,#f6f9fd,var(--bg-tint-2))}
+.cta-band{background:linear-gradient(180deg,var(--section-blend),transparent 80px),linear-gradient(115deg,var(--bg-warm-soft),var(--bg-warm));padding:64px 0}
+:is(.sec-tight,.pd-body)+.cta-band,.svc-hero~.cta-band{background:linear-gradient(180deg,var(--section-blend),transparent 80px),linear-gradient(115deg,var(--mist-soft),var(--bg-tint-2))}
 .cta-inner{display:grid;grid-template-columns:1.25fr 1fr auto;align-items:center;gap:40px}
 .cta-band h2{font-size:clamp(22px,2.6vw,30px);font-weight:900}
 .cta-band p{color:var(--ink-2);margin-top:8px}
@@ -407,7 +407,7 @@ main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 .cat-hero-img{aspect-ratio:4/3;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-soft);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
 .cat-hero-img img{width:100%;height:100%;object-fit:cover}
 /* 關於我們：暖色底，照片只用真實照片（有 aboutImage 才出現） */
-.page-hero-warm{background:radial-gradient(700px 300px at 90% 0,#efe8da 0,transparent 70%),linear-gradient(180deg,#fbf9f4,var(--bg-warm))}
+.page-hero-warm{background:radial-gradient(700px 300px at 90% 0,#f0e9df 0,transparent 70%),linear-gradient(180deg,var(--bg-warm-soft),var(--bg-warm))}
 .page-hero-warm.has-photo .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}
 .about-photo{aspect-ratio:4/3;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-soft)}
 .about-photo img{width:100%;height:100%;object-fit:cover}
@@ -454,7 +454,7 @@ main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 .pd-points{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
 .pd-points li{display:flex;gap:10px;color:var(--ink-2)}
 .pd-points .ic{color:var(--brand-2);margin-top:3px}
-.pd-gallery{background:var(--mist);padding:56px 0 48px}
+.pd-gallery{background:linear-gradient(180deg,var(--section-blend),var(--mist) 56px,var(--mist) calc(100% - 56px),var(--section-blend));padding:56px 0 48px}
 .pd-gallery .sec-head{margin-inline:auto;text-align:center;margin-bottom:28px}
 .pd-gallery .sec-head h2{font-size:clamp(20px,2.4vw,28px)}
 .gallery-stack{max-width:860px;margin:0 auto;display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--shadow-sm)}
@@ -462,7 +462,7 @@ main>section+section{box-shadow:inset 0 1px rgba(12,31,61,.055)}
 .pd-more{margin-top:18px}
 .pd-body{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:clamp(32px,5vw,64px)}
 /* 規格區沿用 .wrap 版心，僅將背景延伸到兩側。 */
-.pd-body.wrap{width:100%;padding-inline:max(20px,calc((100% - var(--wrap))/2));background:var(--bg-warm)}
+.pd-body.wrap{width:100%;padding-inline:max(20px,calc((100% - var(--wrap))/2));background:linear-gradient(180deg,var(--section-blend),var(--bg-warm) 56px,var(--bg-warm) calc(100% - 56px),var(--section-blend))}
 .pd-sec{background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px}
 .pd-sec h2{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;margin-bottom:16px}
 .pd-sec h2 .ic{color:var(--brand)}
@@ -894,9 +894,9 @@ section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
 .sec-tint{background:
   radial-gradient(720px 320px at 85% 0,rgba(255,255,255,.75),transparent 70%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48' viewBox='0 0 160 48'%3E%3Cpath d='M0 12c20-10 60-10 80 0s60 10 80 0M0 36c20-10 60-10 80 0s60 10 80 0' fill='none' stroke='%230a4fb4' stroke-opacity='.06' stroke-width='2'/%3E%3C/svg%3E") 0 0/160px 48px repeat,
-  linear-gradient(180deg,#edf3fa,var(--bg-tint-2))}
+  linear-gradient(180deg,var(--mist-soft),var(--bg-tint-2) calc(100% - 64px),#fff)}
 /* 互動選購區：淡藍漸層 */
-.sec-finder{background:linear-gradient(180deg,#f4f8fd,var(--bg-tint))}
+.sec-finder{background:linear-gradient(180deg,var(--section-blend),var(--bg-tint) 72px,var(--bg-tint) calc(100% - 72px),var(--section-blend))}
 /* 直接放在淡藍底上的說明文字改用 --ink-2，對比 ≥4.5:1 */
 .sec-tint .sec-head p,.sec-finder .sec-head p,.sec-finder .finder-copy p{color:var(--ink-2)}
 .sec-finder .finder-steps span{background:#fff;box-shadow:var(--shadow-card)}

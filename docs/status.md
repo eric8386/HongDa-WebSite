@@ -16,7 +16,8 @@
 - 美編精進 9 項完成（情境示意角標、服務總覽 H1、LINE 按鈕對比、手機選單/安全區/320px、電話圖示、篩選數量同步、服務/文章專屬分享圖、description 專屬化、文章卡 h3 與濾心單位）
 - 商品介紹圖更正：DCS-180R、EVA-180R 的 03 圖換正確 180R 矮桶圖（官方主圖合成、標示 74 cm），DCS-370R1 的 03 圖補正型號標示（桌面+手機版）
 - SEO/架構整理完成：footer 聯絡頁入口、sitemap 文章 lastmod（其他頁省略）、build 失敗保護與空區塊不輸出、結構化資料（無價商品不輸出 offers、有價補 availability/ListPrice、LocalBusiness 首頁+聯絡頁共用地址拆欄 areaServed 台南市）、CLAUDE.md 文件同步；GSC/商家 repo 查不到驗證證據，上線後確認提交 sitemap
-- 精緻感提升：全站 section 交替米色暖底（#f7f2ea／#faf6ef）、淺藍灰（#edf3f9）與白底，白卡柔和陰影細邊框，流程與 CTA 改淺色、深藍 footer 保留；字體維持 Noto Sans TC，H1/H2 900、卡片 H3 700，內文行高 1.8、文章/服務/FAQ 1.85，數字 tabular、eyebrow 金色細線小面積點綴（只派 Codex 一次，CSS only）
+- 精緻感提升：全站 section 交替米色暖底、淺藍灰與白底，白卡柔和陰影細邊框，流程與 CTA 改淺色、深藍 footer 保留；字體維持 Noto Sans TC，H1/H2 900、卡片 H3 700，內文行高 1.8、文章/服務/FAQ 1.85，數字 tabular、eyebrow 金色細線小面積點綴（只派 Codex 一次，CSS only）
+- 底色色溫微調：米色降黃降飽和為 #f5f0e8／#f8f4ee，藍灰降冷略加深為 #e9eff4，兩者明度拉近；藍米相接 section 以 #eeefec 中性色作 64–80px 漸層過渡，文字對比維持 AA
 - 安裝與定期保養頁新增濾心更換實拍 4 張（日期浮水印去除、直式 3:4 與橫式 4:3 分組排列、濾心主體完整）
 - 直輸 RO 安裝情境圖換 EVERPOLL 實機外觀（svc-ro-install-v3，情境示意角標保留）
 - 圖片清理：GR 1000 主圖換正確 UVC 龍頭圖、刪除/移出舊圖 7 張約 541KB（本機備份）、BRITA 濾心頁加整機過濾示意說明；DCS/EVA-180R 的 03 圖依負責人指示原版型標籤 350→180、軟水機換小台 180R 矮桶（除氯桶維持高桶原樣，桌面+手機版）
