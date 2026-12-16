@@ -261,8 +261,8 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
   <link rel="apple-touch-icon" href="{a("assets/img/favicon-180.png")}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="{a("assets/css/site.css")}">
   <script>window.SITE={site_js};
   (function(){{var cur=window.SITE.version;fetch('/version.json?t='+Date.now(),{{cache:'no-store'}}).then(function(r){{return r.ok?r.json():null}}).then(function(d){{if(!d||!d.version||d.version===cur)return;var k='hd-reload-'+d.version;try{{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}}catch(x){{}}var u=new URL(location.href);u.searchParams.set('v',d.version);location.replace(u.toString())}}).catch(function(){{}})}})();</script>
