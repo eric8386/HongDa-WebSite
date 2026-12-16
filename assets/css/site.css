@@ -172,8 +172,10 @@ button{font:inherit;cursor:pointer}
 .hero-entry{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1.2fr) repeat(3,1fr);gap:10px}
 .he{display:flex;align-items:flex-start;gap:8px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 10px;transition:border-color .2s,box-shadow .2s,transform .2s;min-width:0}
 .he:hover{border-color:var(--water);box-shadow:var(--shadow-md);transform:translateY(-2px)}
-.he-img{flex:none;width:52px;aspect-ratio:4/3;border-radius:var(--radius-xs);overflow:hidden;background:var(--bg-soft)}
+.he-img{flex:none;width:52px;aspect-ratio:4/3;border-radius:var(--radius-xs);overflow:hidden;background:#edf1f6}
 .he-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+/* 分類入口是淺底商品圖（主體周圍留白多），放大裁掉留白，與服務情境圖滿版小圖視覺份量一致 */
+.he-cat .he-img img{transform:scale(1.28)}
 .he-img-cover img{object-fit:cover;mix-blend-mode:normal}
 .he-txt{display:flex;flex-direction:column;align-self:stretch;min-width:0;line-height:1.45}
 .he-txt b{font-size:16px;font-weight:700;color:var(--navy);min-height:1.45em}
@@ -712,6 +714,8 @@ section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
   .hv-chain span{width:44px;height:44px}
   .hv-chain .ic{width:20px;height:20px}
   .hv-chain b{font-size:11.5px;letter-spacing:0}
+  .hero-points{font-size:13px;gap:6px 10px}
+  .hero-points .ic{width:15px;height:15px}
   .hero-entry{grid-template-columns:1fr 1fr;gap:10px}
   .he{padding:10px 8px;gap:6px}
   .he-img{width:44px}
@@ -761,7 +765,7 @@ section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
   .quiz{padding:20px}
   .q-opts{grid-template-columns:1fr}
   .install{grid-template-columns:1fr}
-  .frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px}
+  .frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   .frow::-webkit-scrollbar{display:none}
   .fchip{flex-shrink:0;padding:7px 14px}
   .pd-sec{padding:20px}
