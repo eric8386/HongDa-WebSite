@@ -568,7 +568,7 @@ def build_home():
         <a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
         <a class="btn btn-ghost btn-lg" href="#finder">3 步驟找出適合方案 {ic("arrow")}</a>
       </div>
-      <ul class="hero-points"><li>{ic("check")}建議售價公開</li><li>{ic("check")}{len(SITE["brands"])} 大品牌比較</li><li>{ic("check")}台南到府服務</li></ul>
+      <ul class="hero-points"><li>{ic("check")}建議售價公開</li><li>{ic("check")}{len(SITE["brands"])} 大品牌比較</li><li>{ic("check")}專業設計安裝</li></ul>
     </div>
     {hero_visual()}
     <nav class="hero-entry" aria-label="快速入口">{hero_entries()}</nav>
@@ -827,13 +827,13 @@ def build_category(c):
     CAT_BANNERS = {
         'ro': ('assets/img/banner-cat-ro-v1.webp', '廚下直輸 RO 與檯面龍頭情境示意'),
         'combo': ('assets/img/banner-cat-combo-v1.webp', '淨熱一體機龍頭出熱水情境示意'),
-        'whole': ('assets/img/banner-cat-whole-v2.webp', '總進水端全戶過濾設備情境示意'),
+        'whole': ('assets/img/banner-cat-whole-v3.webp', '總進水端全戶過濾與軟水設備安裝實景', False),
         'softener': ('assets/img/banner-softener-v1.webp', '全戶軟水生活情境示意'),
         'drink': ('assets/img/banner-cat-drink-v1.webp', '廚下加熱器龍頭與飲水情境示意'),
         'filter': ('assets/img/banner-cat-filter-v1.webp', '更換淨水器濾心情境示意'),
     }
     cb = CAT_BANNERS.get(c['key'])
-    cat_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html(cb[0], cb[1], ai=True)}</div></section>' if cb else '')
+    cat_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html(cb[0], cb[1], ai=(cb[2] if len(cb) > 2 else True))}</div></section>' if cb else '')
     # 分類專屬選購指南（site.json categories[].guide）
     gd = c.get('guide') or {}
     guide_html = ''
