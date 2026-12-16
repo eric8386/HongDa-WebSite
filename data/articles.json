@@ -1273,7 +1273,7 @@
   {
     "slug": "tainan-water-hardness",
     "cover": "/assets/img/cover-tainan-water-hardness-v1.webp",
-    "cat": "台南在地",
+    "cat": "台南用水",
     "title": "台南的自來水硬度高嗎？用台水公開數據看懂水垢問題",
     "desc": "依台水公開資料，台南 37 區自來水總硬度介於 116–152 mg/L，依 USGS 分級多屬硬水，但低於法規上限 300 mg/L。完整各區數值、與其他縣市比較，以及水垢的因應方式。",
     "date": "2026-11-18",
@@ -1452,7 +1452,7 @@
   {
     "slug": "tainan-water-tank-cleaning",
     "cover": "/assets/img/cover-tainan-water-tank-cleaning-v1.webp",
-    "cat": "台南在地",
+    "cat": "台南用水",
     "title": "台南水塔清洗：透天、公寓水塔多久洗一次與清洗前準備",
     "desc": "台水建議水塔至少每半年清洗一次。本文說明台南透天、公寓水塔的清洗時機、颱風停水後注意事項，以及清洗前住戶可以先準備什麼。",
     "date": "2026-11-18",
@@ -1523,7 +1523,7 @@
       ],
       [
         "h2",
-        "台南在地水塔清洗服務"
+        "台南水塔清洗服務"
       ],
       [
         "p",
@@ -1549,7 +1549,7 @@
   {
     "slug": "tainan-old-house-pipe-problems",
     "cover": "/assets/img/cover-tainan-old-house-pipe-problems-v1.webp",
-    "cat": "台南在地",
+    "cat": "台南用水",
     "title": "台南老透天的水管問題：黃水、水壓小、管垢怎麼處理",
     "desc": "老透天出現黃水、水壓變小，常與鍍鋅鐵管生鏽、管垢或水塔有關。說明管路清洗能改善什麼、何時該換管，以及全戶前置過濾的角色。",
     "date": "2026-11-18",

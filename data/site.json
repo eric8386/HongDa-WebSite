@@ -7,7 +7,7 @@
   "areas": [
     "台南市"
   ],
-  "description": "台南安南區在地淨水工程：水管清洗、水塔清洗、太陽能熱水器清洗，以及直輸 RO、全戶淨水、全戶軟水、廚下加熱器規劃安裝與定期保養。",
+  "description": "台南安南區淨水工程：水管清洗、水塔清洗、太陽能熱水器清洗，以及直輸 RO、全戶淨水、全戶軟水、廚下加熱器規劃安裝與定期保養。",
   "contact": {
     "taxId": "10863173",
     "mobile": "0956-742-427",
@@ -357,7 +357,7 @@
   "aboutImage": "assets/img/reservoir-cleaning-during-v1.webp",
   "articleCovers": {
     "選購指南": "assets/img/art-buying-guide-v1.webp",
-    "台南在地": "assets/img/art-local-v1.webp",
+    "台南用水": "assets/img/art-local-v1.webp",
     "水質知識": "assets/img/art-water-quality-v1.webp",
     "濾心與保養": "assets/img/art-maintenance-v1.webp",
     "故障排查": "assets/img/art-troubleshooting-v1.webp",
