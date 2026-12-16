@@ -552,7 +552,7 @@ def build_home():
     ]
     why_html = ''.join(f'<div class="why">{ic(i)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in why)
     # 信任區塊左欄照片：只用真實照片（site.json aboutImage），沒有就不放圖（spec §4.9、§7.1）
-    about_img = f'<div class="trust-photo">{img_html(SITE["aboutImage"], SITE["name"])}</div>' if SITE.get('aboutImage') else ''
+    about_img = ''  # 信任區改放下方蓄水池清洗實拍組，aboutImage 只用於關於頁，避免同圖重複
     brand_names = ''.join(f'<a href="/brands/{b["slug"]}.html">{e(b["name"])}</a>' for b in SITE['brands'] if brand_items(b))
     finder_steps = ''.join(f'<li><span>{ic(i)}</span>{t}</li>' for i, t in (('house', '住宅型態'), ('drop', '最在意'), ('tag', '預算')))
     proc_html = process_items()
@@ -626,6 +626,10 @@ def build_home():
     </div>
     <div class="whys">{why_html}</div>
   </div>
+  <figure class="ba trust-ba"><div class="ba-grid">
+    <div class="ba-item"><span class="ba-tag">清洗中</span>{img_html('assets/img/reservoir-cleaning-during-v1.webp', '蓄水池清洗施工實景')}</div>
+    <div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html('assets/img/reservoir-cleaning-after-v1.webp', '蓄水池清洗後實景')}</div>
+  </div><figcaption>蓄水池清洗實景：壁面刷洗中與清洗完成後。</figcaption></figure>
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
 {trust}
@@ -1185,7 +1189,7 @@ def build_knowledge():
 def build_static():
     brands = ''.join(f'<li>{e(b["name"])}</li>' for b in SITE['brands'])
     # 關於我們（spec §5.6）：暖色底；頁首右側照片只用真實照片（site.json aboutImage），沒有就不放圖
-    about_img = f'<div class="about-photo">{img_html(SITE["aboutImage"], SITE["name"], lazy=False)}</div>' if SITE.get('aboutImage') else ''
+    about_img = f'<div class="about-photo">{img_html(SITE["aboutImage"], "蓄水池清洗施工實景", lazy=False)}</div>' if SITE.get('aboutImage') else ''
     body = f'''<section class="page-hero page-hero-warm{" has-photo" if about_img else ""}"><div class="wrap"><div><span class="eyebrow">關於我們</span><h1>{e(SITE["name"])}</h1><p class="slogan-lg">{e(SITE.get("slogan",""))}・{e(SITE.get("tagline",""))}</p><p>{e(SITE["description"])}</p></div>{about_img}</div></section>
 <section class="sec sec-tight sec-warm about-main"><div class="wrap two-col">
   <div class="prose"><h2>我們做什麼</h2>
