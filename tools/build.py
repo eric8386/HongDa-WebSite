@@ -630,9 +630,9 @@ def build_home():
   <div class="wall">
     <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-stainless-black-v1.webp', '黑色全戶軟水機與不鏽鋼前置過濾安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-clack-black-v1.webp', '黑色全戶軟水機安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-white-v1.webp', '全戶軟水機安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-white-bigblue-v1.webp', '白色全戶軟水機與藍色大胖全戶過濾安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">廚下淨熱</span>{img_html('assets/img/wall-aq928-v1.webp', '廚下淨熱一體機安裝實景，主機與龍頭完整入鏡')}</div>
-    <div class="ba-item"><span class="ba-tag">壓接配管</span>{img_html('assets/img/wall-press-pipe-white-v1.webp', '白色全戶軟水機、不鏽鋼前置與壓接配管施工實景')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-brita-rewatt-v1.webp', '廚下淨水雙機安裝實景，主機與檯面龍頭完整入鏡')}</div>
     <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-ro-v1.webp', '廚下淨水設備安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">不鏽鋼全戶</span>{img_html('assets/img/wall-stainless-roof-v1.webp', '不鏽鋼全戶過濾安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">加壓供水</span>{img_html('assets/img/wall-booster-pump-v1.webp', '加壓馬達與供水設備安裝實景')}</div>
