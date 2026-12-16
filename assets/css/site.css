@@ -986,3 +986,11 @@ section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
 .guide-points li{display:flex;gap:8px;line-height:1.6;color:var(--ink-2);font-size:15px}
 .guide-points .ic{flex:none;width:18px;height:18px;margin-top:3px;color:var(--brand)}
 @media (max-width:860px){.guide-card{grid-template-columns:1fr;padding:24px}}
+/* 施工實績牆：統一小格整齊格線 */
+.wall-head{margin:40px 0 14px;text-align:center}
+.wall-head h3{margin:0 0 6px}
+.wall-head p{margin:0;color:var(--muted);font-size:var(--fs-caption)}
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wall .ba-item{aspect-ratio:4/3;border-radius:10px}
+.wall .ba-tag{top:8px;left:8px;padding:4px 9px;font-size:11px}
+@media (max-width:640px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}

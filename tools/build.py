@@ -626,17 +626,21 @@ def build_home():
     </div>
     <div class="whys">{why_html}</div>
   </div>
-  <figure class="ba trust-ba"><div class="ba-grid">
-    <div class="ba-item"><span class="ba-tag">清洗中</span>{img_html('assets/img/reservoir-cleaning-during-v1.webp', '蓄水池清洗施工實景')}</div>
-    <div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html('assets/img/reservoir-cleaning-after-v1.webp', '蓄水池清洗後實景')}</div>
-  </div><figcaption>蓄水池清洗實景：壁面刷洗中與清洗完成後。</figcaption></figure>
-  <figure class="ba trust-ba is-portrait"><div class="ba-grid">
-    <div class="ba-item"><span class="ba-tag">軟水安裝</span>{img_html('assets/img/softener-install-v1.webp', '全戶軟水安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">全戶設備</span>{img_html('assets/img/whole-house-frp-install-v1.webp', '全戶過濾設備安裝實景')}</div>
-  </div><figcaption>全戶軟水與全戶過濾設備安裝實景。</figcaption></figure>
-  <figure class="ba trust-ba is-wide"><div class="ba-grid">
-    <div class="ba-item"><span class="ba-tag">軟水完成</span>{img_html('assets/img/softener-piping-v1.webp', '全戶軟水安裝實景，管路整齊配管')}</div>
-  </div><figcaption>全戶軟水安裝實景，管路整齊配管。</figcaption></figure>
+<div class="wall-head"><h3>施工實績牆</h3><p>鴻達實際安裝與清洗成品，管路整齊、完工如圖。</p></div>
+  <div class="wall">
+    <div class="ba-item"><span class="ba-tag">全戶過濾</span>{img_html('assets/img/wall-frp-tanks-v1.webp', '全戶過濾與軟水設備安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-brita-v1.webp', '廚下淨水器安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-bigblue-v1.webp', '全戶軟水與大胖過濾安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨熱</span>{img_html('assets/img/wall-kitchen-hot-v1.webp', '廚下淨熱設備安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶過濾</span>{img_html('assets/img/wall-whole-filter-v1.webp', '全戶過濾器安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-ro-v1.webp', '廚下淨水設備安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">不鏽鋼全戶</span>{img_html('assets/img/wall-stainless-roof-v1.webp', '不鏽鋼全戶過濾安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">加壓供水</span>{img_html('assets/img/wall-booster-pump-v1.webp', '加壓馬達與供水設備安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-yard-v1.webp', '全戶軟水安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶過濾</span>{img_html('assets/img/wall-bigblue-roof-v1.webp', '大胖全戶過濾安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">蓄水池清洗</span>{img_html('assets/img/reservoir-cleaning-after-v1.webp', '蓄水池清洗後實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/softener-piping-v1.webp', '全戶軟水安裝實景，管路整齊配管')}</div>
+  </div>
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
 {trust}
