@@ -16,10 +16,14 @@ SITE = load('site.json')
 PRODUCTS = load('products.json')
 SERVICES = load('services.json')
 ARTICLES = load('articles.json')
-try:
-    V = load('../version.json')['version']
-except Exception:
-    V = 'dev'
+# 版本號：scripts/bump-version.sh 以環境變數 HD_VERSION 傳入（build 成功後才寫入 version.json）；
+# 單獨執行 build.py 時沿用 version.json 現有值。
+V = os.environ.get('HD_VERSION', '').strip()
+if not V:
+    try:
+        V = load('../version.json')['version']
+    except Exception:
+        V = 'dev'
 
 PBY = {p['id']: p for p in PRODUCTS}
 CATS = {c['key']: c for c in SITE['categories']}
@@ -32,8 +36,10 @@ def cat_label(p):
 BRANDS = {b['key']: b for b in SITE['brands']}
 C = SITE['contact']
 DOMAIN = SITE['domain'].rstrip('/')
-OUT_PAGES = []  # for sitemap
-DEFAULT_OG = next((p['image'] for p in PRODUCTS if p['id'] == 'brita-mypure-gr-1000' and p.get('image')), PRODUCTS[0]['image'])
+OUT_PAGES = []  # for sitemap：(path, lastmod 或 None)
+OUTPUT = {}     # 相對路徑 → 檔案內容；全部產生成功後才一次寫入磁碟（見 main）
+OUT_DIRS = ('products', 'services', 'knowledge', 'filters', 'brands')
+DEFAULT_OG = 'assets/img/og-image-v1.jpg'
 
 def e(s):
     return html.escape(str(s if s is not None else ''), quote=True)
@@ -54,9 +60,20 @@ def line_href():
 
 def price_html(p, big=False):
     if p.get('price'):
-        note = f'<small>{e(p.get("priceNote") or "售價")}</small>' if big else ''
-        return f'<span class="price"><em>售價</em> NT${p["price"]:,}{note}</span>'
+        note = f'<small>{e(p.get("priceNote") or "官方售價")}</small>' if big else ''
+        return f'<span class="price"><em>官方售價</em> NT${p["price"]:,}{note}</span>'
     return '<span class="price ask"><em>價格</em> 請洽 LINE</span>'
+
+def install_note(p):
+    """商品頁價格框下方的安裝說明（使用者決定）：官方售價含標準安裝，現場加項另行報價；濾心只標本身價格。"""
+    if p.get('cat') == 'filter':
+        if p.get('price'):
+            return '此為濾心本身的官方售價；需要到府更換，可加 LINE 諮詢。'
+        return '價格請洽詢；需要到府更換，可加 LINE 諮詢。'
+    extra = '現場管路或施工條件特殊、需要加項時，會在現場實地勘查後先說明並另行報價，確認後才施工。'
+    if p.get('price'):
+        return '官方售價含標準安裝；' + extra
+    return '報價含標準安裝；' + extra
 
 # ---------- icons ----------
 ICONS = {
@@ -85,12 +102,8 @@ def ic(name, cls='ic'):
     fill = 'currentColor' if filled else 'none'
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="{fill}" aria-hidden="true">{ICONS[name]}</svg>'
 
-def logo(gid):
-    return ('<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#2a9df4"/><stop offset="1" stop-color="#0a3f94"/></linearGradient></defs>'
-        '<path d="M32 2.5C32 2.5 8 29.5 8 43.5a24 19.5 0 0 0 48 0C56 29.5 32 2.5 32 2.5z" fill="url(#'+gid+')"/>'
-        '<path d="M21 22h7v31h-7zM36 22h7v31h-7z" fill="#fff"/>'
-        '<path d="M14 42c6-6 12-6 18-1s12 5 18-1" fill="none" stroke="#9fdcff" stroke-width="4.5" stroke-linecap="round"/></svg>')
+def logo():
+    return '<img class="logo-mark" src="/assets/img/logo-mark-v1.png" width="40" height="40" alt="">'
 
 # ---------- layout ----------
 NAV = [
@@ -108,10 +121,10 @@ def header(active):
         f'<a href="{h}"{cur if active == h else ""}>{t}</a>' for h, t in NAV)
     return f'''<header class="site-header">
   <div class="wrap header-inner">
-    <a class="logo" href="/" aria-label="{e(SITE["short"])} 首頁">{logo("hdg")}<span><b>{e(SITE["short"])}</b><small>{e(SITE["en"])}</small></span></a>
+    <a class="logo" href="/" aria-label="{e(SITE["short"])} 首頁">{logo()}<span><b>{e(SITE["short"])}</b><small>{e(SITE["en"])}</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="主選單">{links}<a class="nav-finder" href="/finder.html">3 步驟找方案</a></nav>
     <div class="header-actions">
-      {f'<a class="header-tel" href="tel:{tel(C["mobile"])}">{ic("phone")}<span>{e(C["mobile"])}</span></a>' if C.get('mobile') else ''}
+      {f'<a class="header-tel" href="tel:{tel(C["mobile"])}" aria-label="撥打電話 {e(C["mobile"])}">{ic("phone")}<span>{e(C["mobile"])}</span></a>' if C.get('mobile') else ''}
       <a class="btn btn-line btn-sm" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
       <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="開啟選單">{ic("menu")}</button>
     </div>
@@ -128,37 +141,62 @@ def footer():
     if C.get('address'): rows.append(f'<li>{ic("pin")}{e(C["address"])}</li>')
     if C.get('hours'): rows.append(f'<li>{ic("list")}{e(C["hours"])}</li>')
     if C.get('taxId'): rows.append(f'<li>{ic("list")}統一編號：{e(C["taxId"])}</li>')
+    # 全站聯絡頁入口（contact.html 原本只有無 LINE 連結時才被連到）；放在聯絡資訊欄末，不新增按鈕、不擠手機列
+    rows.append(f'<li>{ic("arrow")}<a href="/contact.html">聯絡我們・預約實地勘查說明</a></li>')
+    tno = C.get('mobile') or C.get('phone')
+    mb_tel = (f'<a href="tel:{tel(tno)}">{ic("phone")}撥打電話</a>' if tno
+              else f'<a href="/contact.html">{ic("list")}聯絡我們</a>')
     year = datetime.date.today().year
-    qr = ('<div class="footer-qr"><img src="/assets/img/line-qr.jpg" width="96" height="96" loading="lazy" alt="LINE 好友 QR Code"><span>手機 LINE 掃描<br>加好友諮詢</span></div>') if (C.get('lineUrl') or C.get('lineId')) else ''
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="logo logo-light" href="/">{logo("hdg-f")}<span><b>{e(SITE["name"])}</b><small>{e(SITE["en"])}</small></span></a>
+      <a class="logo logo-light" href="/">{logo()}<span><b>{e(SITE["name"])}</b><small>{e(SITE["en"])}</small></span></a>
       <p class="slogan">{e(SITE.get("slogan",""))}</p><p>{e(SITE["description"])}</p>
       <a class="btn btn-line" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
     </div>
     <div><h2>服務項目</h2><ul>{svcs}</ul></div>
     <div><h2>產品分類</h2><ul>{cats}</ul></div>
-    <div><h2>聯絡資訊</h2><ul class="contact-list">{"".join(rows)}</ul>{qr}</div>
+    <div><h2>聯絡資訊</h2><ul class="contact-list">{"".join(rows)}</ul></div>
   </div>
-  <div class="wrap footer-bottom"><span>© {year} {e(SITE["name"])}</span><span>產品規格依各品牌公開資料整理，實際以原廠為準。</span></div>
+  <div class="wrap footer-bottom"><span>© {year} {e(SITE["name"])}</span><span>產品規格依各品牌公開資料整理，實際以原廠為準。</span>
+    <p class="footer-note">本站為{e(SITE["name"])}的商品展示與安裝服務網站，非各品牌原廠官網；商品名稱與商標屬各品牌所有。</p></div>
 </footer>
 <nav class="mobile-bar" aria-label="快速聯絡">
   <a class="mb-line" href="{e(line_href())}" data-line>{ic("line")}LINE 預約諮詢</a>
   <a href="/finder.html">{ic("list")}找方案</a>
-  {f'<a href="tel:{tel(C.get("mobile") or C["phone"])}">{ic("phone")}撥打電話</a>' if (C.get('mobile') or C.get('phone')) else f'<a href="/services/">{ic("care")}服務項目</a>'}
+  {mb_tel}
 </nav>'''
 
 def jsonld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
+BUSINESS_ID = DOMAIN + '/#business'
+BUSINESS_PAGES = ('/', '/contact.html')  # 輸出完整 LocalBusiness 的頁面（同一份資料）
+
+def area_served():
+    return [{"@type": "City", "name": x} for x in SITE.get('areas', [])]
+
+def business_ref():
+    """其他節點（Service.provider、Offer.seller）引用同一個 LocalBusiness。"""
+    return {"@type": "LocalBusiness", "@id": BUSINESS_ID, "name": SITE['name'], "url": DOMAIN + '/'}
+
+def postal_address():
+    """地址拆欄：site.json contact.addressParts（street/locality/region/country）；沒有拆欄資料時整串放 streetAddress。
+    不編郵遞區號：addressParts 有 postalCode 才輸出。"""
+    ap = C.get('addressParts') or {}
+    if not (ap or C.get('address')): return None
+    o = {"@type": "PostalAddress", "streetAddress": ap.get('street') or C.get('address')}
+    for k, f in (('locality', 'addressLocality'), ('region', 'addressRegion'), ('postalCode', 'postalCode')):
+        if ap.get(k): o[f] = ap[k]
+    o['addressCountry'] = ap.get('country') or 'TW'
+    return o
+
 def business_ld():
-    o = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": SITE['name'],
-         "url": DOMAIN + '/', "description": SITE['description'],
-         "areaServed": [{"@type": "City", "name": x} for x in SITE['areas']]}
-    if C.get('mobile') or C.get('phone'): o['telephone'] = C.get('mobile') or C['phone']
-    if C.get('address'):
-        o['address'] = {"@type": "PostalAddress", "streetAddress": C['address'], "addressLocality": "台南市", "addressCountry": "TW"}
+    o = {"@context": "https://schema.org", "@type": "LocalBusiness", "@id": BUSINESS_ID, "name": SITE['name'],
+         "url": DOMAIN + '/', "description": SITE['description'], "areaServed": area_served()}
+    if C.get('mobile') or C.get('phone'): o['telephone'] = C.get('mobile') or C.get('phone')
+    addr = postal_address()
+    if addr: o['address'] = addr
     if SITE.get('slogan'): o['slogan'] = SITE['slogan']
     if C.get('taxId'): o['taxID'] = C['taxId']
     o['logo'] = DOMAIN + '/assets/img/logo.png'; o['image'] = DOMAIN + '/assets/img/logo.png'
@@ -175,15 +213,28 @@ def crumbs_ld(items):
         {"@type": "ListItem", "position": i + 1, "name": t, **({"item": DOMAIN + h} if h else {})}
         for i, (h, t) in enumerate(items)]}
 
-def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None, full_title=False, noindex=False, og_type='website'):
+SHORT_DESC = []  # description 太短的頁面（build 結束時列出提醒，不再自動補共用尾句）
+
+def og_file(name):
+    """每頁專屬分享圖 assets/img/<name>（由 tools/make_og.py 產生）；檔案不存在時回傳 None，改用預設 OG 圖。"""
+    rel = f'assets/img/{name}'
+    return rel if os.path.exists(os.path.join(ROOT, rel)) else None
+
+def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None, full_title=False, noindex=False, og_type='website', og_alt=None, lastmod=None):
+    """lastmod：只有確實知道內容更新日的頁面（知識文章）才傳入；其他頁 sitemap 省略 lastmod，不用 build 日期充數。"""
     t = title if full_title else f'{title}｜{SITE["short"]}・台南淨水工程'
-    if len(desc) < 60 and not noindex: desc = desc.rstrip() + f' {SITE["short"]}・台南在地淨水工程，加 LINE 預約現場實地勘查。'
+    desc = desc.strip()
+    if len(desc) < 60 and not noindex: SHORT_DESC.append((path, len(desc)))
+    if not og_image: og_alt = None
     og_image = og_image or DEFAULT_OG
-    lds = [business_ld()] if path == '/' else []
+    lds = [business_ld()] if path in BUSINESS_PAGES else []
     if crumbs: lds.append(crumbs_ld([('/', '首頁')] + crumbs))
     if ld: lds += ld if isinstance(ld, list) else [ld]
     canonical = DOMAIN + path
-    ogimg = DOMAIN + '/' + og_image if og_image else ''
+    ogimg = DOMAIN + '/' + og_image.lstrip('/') if og_image else ''
+    og_wh = img_size(og_image) if og_image else None
+    og_extra = (f'\n  <meta property="og:image:width" content="{og_wh[0]}">\n  <meta property="og:image:height" content="{og_wh[1]}">' if og_wh else '')
+    og_extra += f'\n  <meta property="og:image:alt" content="{e(og_alt or t)}">' if ogimg else ''
     site_js = json.dumps({"lineId": C.get('lineId', ''), "lineUrl": C.get('lineUrl', ''), "version": V}, ensure_ascii=False)
     doc = f'''<!doctype html>
 <html lang="zh-Hant-TW">
@@ -204,13 +255,14 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
   <meta property="og:title" content="{e(t)}">
   <meta property="og:description" content="{e(desc)}">
   <meta property="og:url" content="{e(canonical)}">
-  {f'<meta property="og:image" content="{e(ogimg)}">' if ogimg else ''}
+  {f'<meta property="og:image" content="{e(ogimg)}">{og_extra}' if ogimg else ''}
   <meta name="theme-color" content="#0a4fb4">
-  <link rel="icon" href="{a("assets/img/favicon.svg")}" type="image/svg+xml">
+  <link rel="icon" href="{a("assets/img/favicon-32.png")}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{a("assets/img/favicon-180.png")}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="{a("assets/css/site.css")}">
   <script>window.SITE={site_js};
   (function(){{var cur=window.SITE.version;fetch('/version.json?t='+Date.now(),{{cache:'no-store'}}).then(function(r){{return r.ok?r.json():null}}).then(function(d){{if(!d||!d.version||d.version===cur)return;var k='hd-reload-'+d.version;try{{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}}catch(x){{}}var u=new URL(location.href);u.searchParams.set('v',d.version);location.replace(u.toString())}}).catch(function(){{}})}})();</script>
@@ -229,24 +281,34 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
 </body>
 </html>
 '''
-    out = os.path.join(ROOT, path.lstrip('/'))
-    if path.endswith('/'): out = os.path.join(out, 'index.html')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, 'w', encoding='utf-8') as f:
-        f.write(doc)
+    out = path.lstrip('/')
+    if path.endswith('/'): out += 'index.html'
+    if out in OUTPUT: raise ValueError(f'頁面路徑重複：{path}')
+    OUTPUT[out] = doc
     if path != '/404.html':
-        OUT_PAGES.append(path)
+        OUT_PAGES.append((path, lastmod))
 
 # ---------- components ----------
 _SIZES = {}
 def img_size(rel):
-    """(width, height) of a local JPEG/PNG, read from the file header."""
+    """(width, height) of a local JPEG/PNG/WebP, read from the file header."""
     if rel in _SIZES: return _SIZES[rel]
     wh = None
     try:
-        with open(os.path.join(ROOT, rel), 'rb') as f:
+        with open(os.path.join(ROOT, rel.lstrip('/')), 'rb') as f:
             d = f.read(2)
-            if d == b'\xff\xd8':
+            if d == b'RI':
+                f.seek(0); h = f.read(30)
+                if h[8:12] == b'WEBP':
+                    kind = h[12:16]
+                    if kind == b'VP8 ':
+                        wh = (int.from_bytes(h[26:28], 'little') & 0x3FFF, int.from_bytes(h[28:30], 'little') & 0x3FFF)
+                    elif kind == b'VP8L':
+                        b = h[21:25]
+                        wh = (1 + (b[0] | (b[1] & 0x3F) << 8), 1 + ((b[1] >> 6) | b[2] << 2 | (b[3] & 0x0F) << 10))
+                    elif kind == b'VP8X':
+                        wh = (1 + int.from_bytes(h[24:27], 'little'), 1 + int.from_bytes(h[27:30], 'little'))
+            elif d == b'\xff\xd8':
                 while True:
                     m = f.read(2)
                     if len(m) < 2 or m[0] != 0xFF: break
@@ -261,15 +323,27 @@ def img_size(rel):
     _SIZES[rel] = wh
     return wh
 
-def img_html(src, alt, cls='', lazy=True):
+def img_html(src, alt, cls='', lazy=True, priority=False):
     if not src:
         return f'<div class="ph {cls}" role="img" aria-label="{e(alt)}">{ic("filter", "ph-ic")}<span>圖片準備中</span></div>'
     thumb = src.replace('assets/catalog/', 'assets/catalog/thumb/', 1)
-    use = thumb if os.path.exists(os.path.join(ROOT, thumb)) else src
+    use = thumb if os.path.exists(os.path.join(ROOT, thumb.lstrip('/'))) else src
     lz = ' loading="lazy"' if lazy else ''
+    fp = ' fetchpriority="high"' if priority else ''
     wh = img_size(use)
     dim = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
-    return f'<img class="{cls}" src="{a(use)}" alt="{e(alt)}"{dim}{lz} decoding="async">'
+    return f'<img class="{cls}" src="{a(use)}" alt="{e(alt)}"{dim}{lz}{fp} decoding="async">'
+
+def banner_html(src, alt, cls='', ai=False):
+    """寬版圓角情境橫幅（lazy），樣式見 site.css .banner；cls 可加 is-wide 等修飾類別；ai=True 加情境示意角標"""
+    extra = f' {cls}' if cls else ''
+    tag = '<span class="ai-tag" aria-hidden="true">情境示意</span>' if ai else ''
+    return f'<figure class="banner{extra}">{img_html(src, alt, "banner-img")}{tag}</figure>'
+
+def eyebrow(zh, en=''):
+    """區塊小標：中文 + 選填英文（data-en，由 CSS ::before 顯示）；zh 需已跳脫"""
+    de = f' data-en="{e(en)}"' if en else ''
+    return f'<span class="eyebrow"{de}>{zh}</span>'
 
 def product_card(p):
     c = CATS[p['cat']]
@@ -279,26 +353,51 @@ def product_card(p):
     <div class="p-body">
       <span class="p-cat">{e(cat_label(p))}</span>
       <div class="p-meta"><span>{e(BRANDS[p["brand"]]["name"])}</span><span>{e(p["model"])}</span></div>
-      <h3>{e(p["name"])}</h3>
+      <h3>{e(p["name"]).replace("-", chr(0x2011)).replace("直出", "直" + chr(0x2060) + "出")}</h3>
       <p>{e(p["summary"])}</p>
       <div class="p-foot">{price_html(p)}<span class="more">{ic("arrow")}</span></div>
     </div>
   </a>
 </article>'''
 
-def service_card(s):
-    return f'''<a class="s-card" href="/services/{s["slug"]}.html">
+def ai_tag(s, hidden=False):
+    """服務主圖／卡片圖是 AI 生成或編輯的情境圖，一律加「情境示意」角標。
+    只用在 image/heroImage；beforeAfter 與 photos（真實施工照片）不經過這裡、不會加標。
+    若日後換成真實照片，可在 services.json 該服務加 "imageReal": true 取消角標。"""
+    if s.get('imageReal'): return ''
+    ah = ' aria-hidden="true"' if hidden else ''
+    return f'<span class="ai-tag"{ah}>情境示意</span>'
+
+def service_card(s, ph=False):
+    # 選填 image（3:2 情境示意圖，docs/visual-redesign-spec.md §8）；沒有圖時維持圖示卡，markup 不變。
+    # ph=True（首頁用）：還沒有圖時放純裝飾的 3:2 佔位區（aria-hidden，不放任何照片）
+    if s.get('image'):
+        media = f'<span class="s-media">{img_html(s["image"], s.get("imageAlt") or "")}{ai_tag(s, hidden=True)}</span>'
+    elif ph:
+        media = f'<span class="s-media is-ph" aria-hidden="true">{ic(s["icon"])}</span>'
+    else:
+        media = ''
+    return f'''<a class="s-card{" has-img" if media else ""}" href="/services/{s["slug"]}.html">{media}
   <span class="s-ic">{ic(s["icon"])}</span>
   <h3>{e(s["name"])}</h3>
   <p>{e(s["lead"])}</p>
   <span class="s-more">了解流程與預約勘查 {ic("arrow")}</span>
 </a>'''
 
-def cta_band(title='不確定該選哪一種？先加 LINE 問問看', text='加 LINE 預約現場實地勘查，師傅到府確認管路、空間與水質後，再給你合適的方案與報價。'):
+def cta_band(title='不確定該選哪一種？先加 LINE 問問看', text='加 LINE 預約現場實地勘查，師傅到府確認管路、空間與水質後，再給你合適的方案與報價。', finder=True):
+    # 頁尾 CTA 三欄：標題說明｜3 個小步驟｜QR＋LINE 按鈕＋電話（spec §4.11；手機隱藏 QR）
+    qr = (f'<figure class="cta-qr"><img src="/assets/img/line-qr.jpg" width="160" height="160" loading="lazy" alt="{e(SITE["short"])} LINE 好友 QR Code">'
+          '<figcaption>手機 LINE 掃描<br>加好友諮詢</figcaption></figure>') if (C.get('lineUrl') or C.get('lineId')) else ''
+    tno = C.get('mobile') or C.get('phone')
+    phone = f'<a class="cta-tel" href="tel:{tel(tno)}">{ic("phone")}<span>{e(tno)}</span></a>' if tno else ''
+    # finder=False：finder 頁本身不再顯示「3 步驟找方案」連結
+    finder_link = f'<a class="cta-finder" href="/finder.html">3 步驟找方案 {ic("arrow")}</a>' if finder else ''
+    steps = ''.join(f'<li><span class="cs-ic">{ic(i)}</span><span>{t}</span></li>' for i, t in (('line', '加 LINE'), ('list', '傳需求'), ('house', '預約勘查')))
     return f'''<section class="cta-band"><div class="wrap cta-inner">
-  <div><h2>{e(title)}</h2><p>{e(text)}</p></div>
-  <div class="cta-actions"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
-  <a class="btn btn-ghost-light btn-lg" href="/finder.html">3 步驟找方案</a></div>
+  <div class="cta-copy"><h2>{e(title)}</h2><p>{e(text)}</p></div>
+  <ol class="cta-steps">{steps}</ol>
+  <div class="cta-act">{qr}<div class="cta-actions"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
+  {phone}{finder_link}</div></div>
 </div></section>'''
 
 def faq_html(items):
@@ -333,7 +432,7 @@ QUIZ = '''<div class="quiz" data-quiz>
         <label><input type="radio" name="budget" value="high"><span><b>6 萬以上</b></span></label>
         <label><input type="radio" name="budget" value="unsure"><span><b>還不確定</b></span></label>
       </div></fieldset>
-    <div class="q-nav"><button type="button" class="btn btn-ghost" data-prev hidden>上一步</button><span class="q-hint">點選答案即可進入下一步</span></div>
+    <div class="q-nav"><button type="button" class="btn btn-ghost" data-prev hidden>上一步</button><button type="button" class="btn btn-primary" data-next hidden>下一步</button><span class="q-hint">點選答案即可進入下一步</span></div>
   </form>
   <div class="q-result" hidden aria-live="polite"></div>
 </div>'''
@@ -345,7 +444,12 @@ HERO_TILES = [
     ('whole', 'everpoll-fh-301', '全屋過濾', '總進水端攔截泥沙、鐵鏽與餘氯', 'assets/img/hero-whole.jpg'),
 ]
 
-def hero_tiles():
+HERO_SVC = [('tank-cleaning', '水塔清洗', '定期清洗，減少沉積物'),
+            ('pipe-cleaning', '管路清洗', '清除管壁鏽垢與沉積'),
+            ('solar-heater-cleaning', '太陽能清洗', '清洗集熱板與儲水桶')]
+
+def hero_entries():
+    """Hero 圖下方的入口列：3 個分類＋3 個清洗服務（保留原 HERO_TILES 與清洗服務的 6 個連結）。"""
     out = ''
     for cat, pid, tag, desc, *img in HERO_TILES:
         p = PBY.get(pid) or next((x for x in PRODUCTS if x['cat'] == cat), None)
@@ -353,15 +457,77 @@ def hero_tiles():
             continue
         c = CATS[cat]
         n = sum(1 for x in PRODUCTS if x['cat'] == cat)
-        out += f'''<a class="ht ht-{cat}" href="{cat_url(cat)}">
-        <span class="ht-img">{img_html(img[0] if img else p["image"], c["name"], lazy=False)}</span>
-        <span class="ht-txt"><b>{e(c["short"])}</b><span class="ht-desc">{e(desc)}</span><span class="ht-more">看 {n} 款 {ic("arrow")}</span></span></a>'''
+        src = c.get('image') or (img[0] if img else p['image'])
+        out += (f'<a class="he he-cat" href="{cat_url(cat)}"><span class="he-img">{img_html(src, "", lazy=False)}</span>'
+                f'<span class="he-txt"><b>{e(c["short"])}</b><small>{e(desc)}</small><span class="he-more">看 {n} 款 {ic("arrow")}</span></span></a>')
+    svc_by_slug = {s['slug']: s for s in SERVICES}
+    for slug, t, d in HERO_SVC:
+        s = svc_by_slug.get(slug) or {}
+        src = s.get('image')
+        thumb = (f'<span class="he-img he-img-cover">{img_html(src, s.get("name") or t, lazy=False)}</span>'
+                 if src else f'<span class="he-ic">{ic("house")}</span>')
+        out += (f'<a class="he he-svc" href="/services/{slug}.html">{thumb}'
+                f'<span class="he-txt"><b>{t}</b><small>{d}</small><span class="he-more">了解流程 {ic("arrow")}</span></span></a>')
     return out
+
+def hero_visual():
+    """Hero 右側大圖。data/site.json 有 heroImage 才輸出圖片（手機可另給 heroImageMobile 4:3）；
+    還沒有情境圖時用純裝飾的用水路徑圖示佔位（aria-hidden，不放任何照片）。"""
+    src = SITE.get('heroImage')
+    if src:
+        wh = img_size(src)
+        dim = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
+        mob = SITE.get('heroImageMobile')
+        mwh = img_size(mob) if mob else None
+        mdim = f' width="{mwh[0]}" height="{mwh[1]}"' if mwh else ''
+        source = f'<source media="(max-width: 640px)" srcset="{a(mob)}"{mdim}>' if mob else ''
+        return (f'<div class="hero-visual"><picture>{source}<img src="{a(src)}" alt="{e(SITE.get("heroAlt") or "")}"{dim} fetchpriority="high" decoding="async"></picture></div>')
+    steps = [('tank', '水塔'), ('pipe', '管路'), ('house', '全戶過濾'), ('shield', '全戶軟水'), ('ro', '廚房飲水')]
+    chain = ''.join(f'<li><span>{ic(i)}</span><b>{t}</b></li>' for i, t in steps)
+    return f'<div class="hero-visual is-ph" aria-hidden="true"><ol class="hv-chain">{chain}</ol></div>'
+
+PROCESS = [('LINE 預約諮詢', '告訴我們區域與需求，約好到府時間'), ('現場實地勘查', '到府確認管路、空間、電源與水質'),
+           ('方案與報價', '依現場狀況建議方案，報價後再施工'), ('完工說明', '說明使用與保養方式'), ('到期提醒', 'LINE 提醒濾心更換與水塔清洗')]
+
+def process_items():
+    """服務流程 5 步驟（首頁與關於我們共用，spec §4.7）。"""
+    return ''.join(f'<li><span class="no">{i+1:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(PROCESS))
+
+TRUST_GROUPS = [('cases', '施工實績'), ('reviews', '客戶評價'), ('certifications', '證照與認證')]
+
+def trust_item(x):
+    """單筆實績／評價／證照：字串，或 {title|name, text|desc, source?}；沒有任何文字就回傳空字串（不輸出空卡）。"""
+    if isinstance(x, str):
+        t, d, src = '', x.strip(), ''
+    elif isinstance(x, dict):
+        t = str(x.get('title') or x.get('name') or '').strip()
+        d = str(x.get('text') or x.get('desc') or '').strip()
+        src = str(x.get('source') or '').strip()
+    else:
+        return ''
+    if not (t or d): return ''
+    link = f' <a href="{e(src)}" target="_blank" rel="noopener">來源</a>' if src.startswith(('http://', 'https://')) else ''
+    return f'<li>{f"<b>{e(t)}</b>" if t else ""}{f"<p>{e(d)}</p>" if d else ""}{link}</li>'
+
+def trust_section():
+    """首頁實績與評價：只放 site.json 真實提供的 cases/reviews/certifications（不可捏造）。
+    陣列為空、欄位不存在或項目沒有文字時，不輸出該組；三組都沒有內容就整段不輸出（不留空標題）。"""
+    groups = ''
+    for key, label in TRUST_GROUPS:
+        lis = ''.join(trust_item(x) for x in (SITE.get(key) or []))
+        if lis: groups += f'<div class="trust-group"><h3>{label}</h3><ul>{lis}</ul></div>'
+    if not groups: return ''
+    return f'<section class="sec"><div class="wrap"><div class="sec-head">{eyebrow("實績與評價", "REVIEWS")}<h2>實績與客戶回饋</h2></div>{groups}</div></section>'
 
 def build_home():
     feat = [PBY[i] for i in SITE['featured'] if i in PBY]
-    cats = ''.join(f'''<a class="cat-card" href="{cat_url(c["key"])}"><span class="cat-ic">{ic({"ro":"ro","combo":"drop","drink":"heat","whole":"house","softener":"shield","filter":"filter"}[c["key"]])}</span>
-      <h3>{e(c["name"])}</h3><p>{e(c["desc"])}</p><span class="count">{sum(1 for p in PRODUCTS if p["cat"]==c["key"])} 款</span></a>''' for c in SITE['categories'])
+    def cat_media(c):
+        # 選填 image（4:3 分類代表商品圖，spec §8）；沒有圖就維持原本的圖示
+        if c.get('image'):
+            return f'<span class="cat-img">{img_html(c["image"], c["name"] + " 代表商品")}</span>'
+        return f'<span class="cat-ic">{ic({"ro":"ro","combo":"drop","drink":"heat","whole":"house","softener":"shield","filter":"filter"}[c["key"]])}</span>'
+    cats = ''.join(f'''<a class="cat-card{" has-img" if c.get("image") else ""}" href="{cat_url(c["key"])}">{cat_media(c)}
+      <div class="cat-body"><h3>{e(c["name"])}</h3><p>{e(c["desc"])}</p><span class="count">{sum(1 for p in PRODUCTS if p["cat"]==c["key"])} {"項" if c["key"] == "filter" else "款"}</span></div></a>''' for c in SITE['categories'])
     path_nodes = [
         ('tank', '水塔', '全家用水的第一站。至少每半年清洗一次，避免沉積物流進管路。', '/services/tank-cleaning.html', '水塔清洗'),
         ('pipe', '管路', '管壁的鏽垢與生物膜會讓水色混濁、出水變小。', '/services/pipe-cleaning.html', '管路清洗'),
@@ -379,20 +545,18 @@ def build_home():
     ]
     pains_html = ''.join(f'<a class="pain" href="{h}">{ic(i)}<div><h3>{e(t)}</h3><p>{e(d)}</p></div>{ic("arrow", "ic go")}</a>' for i, t, d, h in pains)
     why = [
-        ('tag', '售價公開', '產品頁直接標示售價或詢價方式，安裝與清洗依現場透明報價。'),
+        ('tag', '官方售價公開', '官方售價含標準安裝；清洗服務與現場加項依現場狀況透明報價，確認後才施工。'),
         ('list', '多品牌比較', '、'.join(b['name'].split(' ')[0] for b in SITE['brands']) + '，依需求挑選，不綁單一品牌。'),
         ('check', '施工流程公開', '每項服務都列出完整步驟，施工前先說清楚做什麼、要多久。'),
         ('care', '到期主動提醒', '濾心更換、水塔清洗時間到了，用 LINE 提醒你，不用自己記。'),
     ]
     why_html = ''.join(f'<div class="why">{ic(i)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in why)
-    process = [('LINE 預約諮詢', '告訴我們區域與需求，約好到府時間'), ('現場實地勘查', '到府確認管路、空間、電源與水質'),
-               ('方案與報價', '依現場狀況建議方案，報價後再施工'), ('完工說明', '說明使用與保養方式'), ('到期提醒', 'LINE 提醒濾心更換與水塔清洗')]
-    proc_html = ''.join(f'<li><span class="no">{i+1:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(process))
-    hero_p = PBY.get('brita-mypure-gr-600') or PRODUCTS[0]
-    hero_p2 = PBY.get('everpoll-jh-r3000') or PRODUCTS[1]
-    trust = ''
-    if SITE['cases'] or SITE['reviews'] or SITE['certifications']:
-        trust = '<section class="sec"><div class="wrap"><div class="sec-head"><span class="eyebrow">實績與評價</span><h2>客戶怎麼說</h2></div></div></section>'
+    # 信任區塊左欄照片：只用真實照片（site.json aboutImage），沒有就不放圖（spec §4.9、§7.1）
+    about_img = f'<div class="trust-photo">{img_html(SITE["aboutImage"], SITE["name"])}</div>' if SITE.get('aboutImage') else ''
+    brand_names = ''.join(f'<a href="/brands/{b["slug"]}.html">{e(b["name"])}</a>' for b in SITE['brands'] if brand_items(b))
+    finder_steps = ''.join(f'<li><span>{ic(i)}</span>{t}</li>' for i, t in (('house', '住宅型態'), ('drop', '最在意'), ('tag', '預算')))
+    proc_html = process_items()
+    trust = trust_section()
     body = f'''
 <section class="hero">
   <div class="wrap hero-grid">
@@ -402,72 +566,77 @@ def build_home():
       <p class="lead">台南在地淨水工程：直輸 RO、全戶淨水與軟水安裝，水塔清洗、自來水管路清洗與定期保養。先了解你家的水，再推薦真正需要的方案。</p>
       <div class="hero-cta">
         <a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
-        <a class="btn btn-primary btn-lg" href="#finder">3 步驟找出適合方案 {ic("arrow")}</a>
+        <a class="btn btn-ghost btn-lg" href="#finder">3 步驟找出適合方案 {ic("arrow")}</a>
       </div>
-      <ul class="hero-points"><li>{ic("check")}售價公開</li><li>{ic("check")}{len(SITE["brands"])} 大品牌比較</li><li>{ic("check")}台南到府服務</li></ul>
+      <ul class="hero-points"><li>{ic("check")}官方售價公開</li><li>{ic("check")}{len(SITE["brands"])} 大品牌比較</li><li>{ic("check")}專業設計安裝</li></ul>
     </div>
-    <div class="hero-tiles">
-      {hero_tiles()}
-      <div class="ht-svc"><span class="ht-svc-title">清洗服務</span>
-        <a href="/services/tank-cleaning.html">{ic("tank")}水塔清洗</a>
-        <a href="/services/pipe-cleaning.html">{ic("pipe")}管路清洗</a>
-        <a href="/services/solar-heater-cleaning.html">{ic("sun")}太陽能清洗</a>
-      </div>
-    </div>
+    {hero_visual()}
+    <nav class="hero-entry" aria-label="快速入口">{hero_entries()}</nav>
   </div>
 </section>
 
 <section class="sec sec-pains"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">常見困擾</span><h2>你家也有這些用水問題嗎？</h2></div>
+  <div class="sec-head">{eyebrow("常見困擾", "CONCERNS")}<h2>你家也有這些用水問題嗎？</h2></div>
+  {banner_html('assets/img/banner-water-problems-v1.webp', '居家用水常見問題示意')}
   <div class="pains">{pains_html}</div>
 </div></section>
 
 <section class="sec sec-flow"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">全屋用水路徑</span><h2>水從水塔流到你的杯子，每一段都需要照顧</h2><p>點選每個階段，看看可以怎麼改善。</p></div>
+  <div class="sec-head">{eyebrow("全屋用水路徑", "WATER PATH")}<h2>水從水塔流到你的杯子，每一段都需要照顧</h2><p>點選每個階段，看看可以怎麼改善。</p></div>
   <div class="flow" data-flow-root>
     <ol class="flow-track">{nodes}</ol>
     <div class="flow-detail" aria-live="polite"></div>
   </div>
 </div></section>
 
-<section class="sec"><div class="wrap">
-  <div class="sec-head row"><div><span class="eyebrow">服務項目</span><h2>安裝、清洗、保養一次到位</h2></div><a class="link" href="/services/">所有服務 {ic("arrow")}</a></div>
-  <div class="s-grid">{"".join(service_card(s) for s in SERVICES)}</div>
+<section class="sec home-services"><div class="wrap">
+  <div class="sec-head row"><div>{eyebrow("服務項目", "SERVICES")}<h2>安裝、清洗、保養一次到位</h2></div><a class="link" href="/services/">所有服務 {ic("arrow")}</a></div>
+  <div class="s-grid">{"".join(service_card(s, ph=True) for s in SERVICES)}</div>
 </div></section>
 
-<section class="sec sec-soft"><div class="wrap">
-  <div class="sec-head row"><div><span class="eyebrow">產品分類</span><h2>依用途挑選淨水設備</h2></div><a class="link" href="/products/">看全部品牌商品 {ic("arrow")}</a></div>
+<section class="sec sec-tint"><div class="wrap">
+  <div class="sec-head row"><div>{eyebrow("產品分類", "CATEGORIES")}<h2>依用途挑選淨水設備</h2></div><a class="link" href="/products/">看全部品牌商品 {ic("arrow")}</a></div>
   <div class="cats">{cats}</div>
 </div></section>
 
-<section class="sec"><div class="wrap">
-  <div class="sec-head row"><div><span class="eyebrow">熱門機型</span><h2>常被詢問的推薦機型</h2></div><a class="link" href="/products/">更多機型 {ic("arrow")}</a></div>
+<section class="sec home-featured"><div class="wrap">
+  <div class="sec-head row"><div>{eyebrow("熱門機型", "PRODUCTS")}<h2>常被詢問的推薦機型</h2></div><a class="link" href="/products/">更多機型 {ic("arrow")}</a></div>
   <div class="p-grid feat">{"".join(product_card(p) for p in feat)}</div>
 </div></section>
 
 <section class="sec sec-dark"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">服務流程</span><h2>從諮詢到完工，每一步都清楚</h2></div>
-  <ol class="process">{proc_html}</ol>
+  <div class="sec-head">{eyebrow("服務流程", "PROCESS")}<h2>從諮詢到完工，每一步都清楚</h2></div>
+  <ol class="process timeline">{proc_html}</ol>
+  <div class="process-cta"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a></div>
 </div></section>
 
-<section class="sec" id="finder"><div class="wrap finder-wrap">
-  <div class="finder-copy"><span class="eyebrow">互動選購</span><h2>3 步驟，找出適合你家的淨水方案</h2><p>回答三個問題，立即看到建議組合；結果可以直接傳到 LINE，讓我們幫你進一步評估。</p></div>
+<section class="sec sec-finder" id="finder"><div class="wrap finder-wrap">
+  <div class="finder-copy">{eyebrow("互動選購", "FINDER")}<h2>3 步驟，找出適合你家的淨水方案</h2><p>回答三個問題，立即看到建議組合；想進一步評估，加入 LINE 好友告訴我們測驗需求，我們幫你預約諮詢。</p>
+    <ol class="finder-steps">{finder_steps}</ol></div>
   {QUIZ}
 </div></section>
 
-<section class="sec sec-soft"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">為什麼選擇{e(SITE["short"])}</span><h2>把每一分錢花在真正需要的地方</h2></div>
-  <div class="whys">{why_html}</div>
+<section class="sec sec-warm"><div class="wrap">
+  <div class="sec-head">{eyebrow("為什麼選擇" + e(SITE["short"]), "WHY US")}<h2>把每一分錢花在真正需要的地方</h2></div>
+  {banner_html('assets/img/banner-whole-house-v1.webp', '全戶淨水與軟水情境示意', 'is-wide')}
+  <div class="trust-grid">
+    <div class="trust-about">{about_img}
+      <h3>關於{e(SITE["short"])}</h3><p class="trust-slogan">{e(SITE.get("slogan", ""))}</p><p>{e(SITE["description"])}</p>
+      <a class="link" href="/about.html">認識我們 {ic("arrow")}</a>
+    </div>
+    <div class="whys">{why_html}</div>
+  </div>
+  <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
 {trust}
-<section class="sec"><div class="wrap narrow">
-  <div class="sec-head"><span class="eyebrow">常見問題</span><h2>選購前最常被問的問題</h2></div>
+<section class="sec home-faq"><div class="wrap narrow">
+  <div class="sec-head">{eyebrow("常見問題", "FAQ")}<h2>選購前最常被問的問題</h2></div>
   {faq_html(SITE["faqs"][:5])}
   <p class="center"><a class="link" href="/faq.html">看全部常見問題 {ic("arrow")}</a></p>
 </div></section>
 {cta_band()}'''
     page('/', f'{SITE["short"]}｜台南淨水器安裝・水塔清洗・水管清洗・軟水設備', SITE['description'], body, active='/',
-         ld=[faq_ld(SITE['faqs'][:5])], og_image=hero_p['image'], full_title=True)
+         ld=[faq_ld(SITE['faqs'][:5])], full_title=True)
 
 def build_products():
     tabs = '<button type="button" class="ctab on" data-f="cat" data-v="">全部<small></small></button>' + ''.join(
@@ -481,16 +650,22 @@ def build_products():
   <span class="eyebrow">品牌商品</span><h1>淨水設備與濾心耗材</h1>
   <p>依用途或品牌篩選。產品頁有完整規格、安裝條件與對應濾心，詢價請加 LINE。</p>
 </div></section>
+<section class="sec-banner"><div class="wrap">{banner_html('assets/img/banner-products-home-v1.webp', '明亮居家廚房用水情境示意', ai=True)}</div></section>
 <section class="sec sec-tight"><div class="wrap" data-catalog>
-  <div class="cat-tabs" role="group" aria-label="依用途篩選">{tabs}</div>
-  <div class="toolbar"><p class="result-count" aria-live="polite"></p>
-    <label class="brand-sel"><span>品牌</span><select data-f="brand" aria-label="依品牌篩選">{opts}</select></label></div>
+  <div class="catalog-bar">
+    <div class="cat-tabs" role="group" aria-label="依用途篩選">{tabs}</div>
+    <div class="toolbar"><p class="result-count" aria-live="polite"></p>
+      <label class="brand-sel"><span>品牌</span><select data-f="brand" aria-label="依品牌篩選">{opts}</select></label></div>
+  </div>
   <div class="cat-info" hidden><div><b data-ci-title></b><p data-ci-desc></p></div><div class="ci-links"><a class="link" data-ci-cat hidden></a><a class="link" data-ci-brand hidden></a></div></div>
   <h2 class="sr-only">商品列表</h2><div class="p-grid">{"".join(product_card(p) for p in items)}</div>
   <div class="empty" hidden><p>這個分類的產品整理中，歡迎加 LINE 詢問。</p><a class="btn btn-line" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 詢問</span></a></div>
 </div></section>
 {cta_band()}'''
-    page('/products/', '淨水設備型錄：直輸 RO、淨熱一體機、全戶淨水、全戶軟水、廚下加熱器', '台南淨水設備型錄：直輸 RO、淨熱一體機、廚下加熱器、全戶淨水、全戶軟水與濾心耗材，含規格、安裝條件與售價。',
+    n_dev = sum(1 for p in PRODUCTS if p['cat'] != 'filter')
+    n_fl = len(PRODUCTS) - n_dev
+    page('/products/', '淨水設備型錄：直輸 RO、淨熱一體機、全戶淨水、全戶軟水、廚下加熱器',
+         f'淨水設備型錄共 {n_dev} 款設備與 {n_fl} 項濾心耗材：直輸 RO、淨熱一體機、廚下加熱器、全戶淨水、全戶軟水，可依用途或品牌篩選，產品頁有規格、安裝條件與官方售價。',
          body, active='/products/', crumbs=[(None, '品牌商品')])
     for c in SITE['categories']:
         build_category(c)
@@ -514,8 +689,10 @@ def gallery_html(p):
             return ''
         return f' srcset="{a(m)} 828w, {a(src)} {sz[0]}w" sizes="(max-width: 900px) calc(100vw - 32px), 860px"'
     imgs = ''.join(f'<img src="{a(x["src"])}"{srcset(x["src"])} alt="{e(x.get("alt") or p["name"])}"' + (f' width="{img_size(x["src"])[0]}" height="{img_size(x["src"])[1]}"' if img_size(x["src"]) else '') + ' loading="lazy" decoding="async">' for x in g)
+    sys_note = '<p class="note center">以下介紹圖為 mypure GR 整機過濾流程示意，圖中標示為整機雙濾芯配置。</p>' if p['id'] in ('brita-gr600-4-in-1', 'brita-gr600-ro') else ''
     return f'''<section class="pd-gallery" id="intro"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">產品介紹</span><h2>{e(p["name"])}</h2></div>
+  {sys_note}
   <div class="gallery-stack">{imgs}</div>
   <p class="note center">產品介紹圖片來源：{e(BRANDS[p["brand"]]["name"])} 原廠資料。</p>
 </div></section>'''
@@ -552,21 +729,22 @@ def build_product(p):
         srows = ''.join(f'<tr{" class=cur" if x["id"] == p["id"] else ""}><td>' + (e(x["model"]) if x["id"] == p["id"] else f'<a href="/products/{x["id"]}.html">{e(x["model"])}</a>')
                         + f'</td><td>{e(spec(x, "樹脂量"))}</td><td>{("NT$" + format(x["price"], ",")) if x.get("price") else "洽詢"}</td></tr>' for x in sib)
         series_block = (f'<section class="pd-sec"><h2>{ic("list")}同系列比較</h2><p>{e(p.get("seriesNote", ""))}</p>'
-                        f'<div class="table-wrap"><table class="tbl series-tbl"><thead><tr><th>型號</th><th>樹脂量</th><th>售價</th></tr></thead><tbody>{srows}</tbody></table></div></section>')
+                        f'<div class="table-wrap"><table class="tbl series-tbl"><thead><tr><th>型號</th><th>樹脂量</th><th>官方售價</th></tr></thead><tbody>{srows}</tbody></table></div></section>')
         same = [x for x in same if x.get('series') != p['series']] or same
     src = f'<p class="note">資料來源：<a href="{e(p["source"])}" target="_blank" rel="noopener">{e(p["sourceText"])}</a>。規格依公開資料整理，實際以原廠與現場評估為準。</p>' if p.get('source') else ''
     svc = next((s for s in SERVICES if s.get('category') == p['cat']), None)
     if p['cat'] == 'whole': svc = next(s for s in SERVICES if s['slug'] == 'whole-house')
     if p['cat'] == 'drink': svc = next(s for s in SERVICES if s['slug'] == 'maintenance')
+    if p['cat'] == 'combo': svc = next(s for s in SERVICES if s['slug'] == 'ro-install')
     line_txt = f'您好，我想詢問 {p["name"]}（{p["model"]}）的價格與安裝。'
     body = f'''<section class="pd wrap">
-  <div class="pd-media">{img_html(p["image"], p["name"] + " 產品照片", "pd-img", lazy=False)}</div>
+  <div class="pd-media">{img_html(p["image"], p["name"] + " 產品照片", "pd-img", lazy=False, priority=True)}</div>
   <div class="pd-info">
     <div class="pd-tags"><a class="chip" href="{cat_url(c["key"])}">{e(c["short"])}</a>{f'<a class="chip" href="{cat_url(c["key"])}#sub-{sub_of(p)["key"]}">{e(sub_of(p)["name"])}</a>' if sub_of(p) else ""}<a class="chip chip-soft" href="/brands/{b["slug"]}.html">{e(b["name"])}</a>{f'<span class="chip chip-soft">{e(p["label"])}</span>' if p.get("label") else ""}</div>
     <h1>{e(p["name"])}</h1>
     <p class="pd-model">型號 {e(p["model"])}</p>
     <p class="pd-sum">{e(p["summary"])}</p>
-    <div class="pd-price">{price_html(p, big=True)}<p>安裝費用依現場管路與施工條件而定，可加 LINE 預約現場實地勘查後報價。</p></div>
+    <div class="pd-price{"" if p.get("price") else " is-ask"}">{price_html(p, big=True)}<p>{e(install_note(p))}</p></div>
     <div class="pd-cta"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{e(line_txt)}">{ic("line")}<span>LINE 詢價／預約安裝</span></a>
     {f'<a class="btn btn-ghost btn-lg" href="/services/{svc["slug"]}.html">看安裝服務流程</a>' if svc else ''}</div>
     <ul class="pd-points">{points}</ul>
@@ -580,17 +758,25 @@ def build_product(p):
   {series_block}
   {rel_block}
 </div>
-{f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head"><h2>同類型產品比較</h2></div><div class="p-grid">' + "".join(product_card(x) for x in same) + '</div></div></section>' if same else ''}
-{cta_band('想知道這台適不適合你家？', '加 LINE 預約現場實地勘查，到府幫你確認空間、電源與管路條件。')}'''
+{f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head"><h2>同類型產品</h2></div><div class="p-grid">' + "".join(product_card(x) for x in same) + '</div></div></section>' if same else ''}
+{cta_band('這支濾心適合你的機型嗎？', '拍下機身型號標籤傳到 LINE，我們幫你確認適用機型、更換週期與費用，再約到府更換。') if p['cat'] == 'filter' else cta_band('想知道這台適不適合你家？', '加 LINE 預約現場實地勘查，到府幫你確認空間、電源與管路條件。')}'''
     ld = {"@context": "https://schema.org", "@type": "Product", "name": p['name'], "sku": p['model'], "mpn": p['model'],
           "brand": {"@type": "Brand", "name": b['name']}, "description": p['summary'], "category": c['name']}
     if p['image']: ld['image'] = DOMAIN + '/' + p['image']
+    # 有官方通路售價才輸出 offers；無價商品（洽詢）只保留 Product 基本欄位，不編價格／評價。
+    # 價格是品牌官方通路售價（設備含標準安裝），用 priceSpecification.priceType=ListPrice 標示，description 寫明出處與安裝說明。
     if p.get('price'):
-        ld['offers'] = {"@type": "Offer", "priceCurrency": "TWD", "price": p['price'], "itemCondition": "https://schema.org/NewCondition", "url": DOMAIN + f'/products/{p["id"]}.html'}
+        ld['offers'] = {"@type": "Offer", "price": p['price'], "priceCurrency": "TWD",
+                        "priceSpecification": {"@type": "UnitPriceSpecification", "price": p['price'], "priceCurrency": "TWD",
+                                               "priceType": "https://schema.org/ListPrice"},
+                        "description": f'{p.get("priceNote") or "品牌官方通路售價"}。{install_note(p)}',
+                        "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
+                        "url": DOMAIN + f'/products/{p["id"]}.html', "seller": business_ref()}
     base_model = p['model'].split('（')[0].split('/')[0].strip()
     ptitle = p['name'] if base_model.upper() in p['name'].upper() else f'{p["name"]}（{p["model"]}）'
     pdesc = f'{p["name"]}：{p["summary"]}'
-    if len(pdesc) < 70: pdesc += ' 台南安裝、規格與售價。'
+    if len(pdesc) < 70: pdesc += ' 台南安裝、規格與官方售價。'
+    if len(pdesc) < 60 and p.get('points'): pdesc += ' ' + p['points'][0].rstrip('。') + '。'
     page(f'/products/{p["id"]}.html', f'{ptitle}｜{SITE["short"]}', pdesc,
          body, active='/products/', crumbs=[('/products/', '品牌商品'), (cat_url(c['key']), c['short']), (None, p['model'])],
          ld=ld, og_image=p['image'] or None, og_type='product', full_title=True)
@@ -605,12 +791,15 @@ def build_category(c):
     chips = '<button type="button" class="fchip on" data-f="brand" data-v="">全部品牌</button>' + ''.join(
         f'<button type="button" class="fchip" data-f="brand" data-v="{b["key"]}">{e(b["name"])}</button>' for b in brands)
     install = ''.join(f'<li>{e(x)}</li>' for x in c['install'])
+    is_fl = c['key'] == 'filter'
+    unit = '項' if is_fl else '款'
     if c.get('subs'):
         grid = ''
         for sb in c['subs']:
             g = [p for p in items if p.get('sub') == sb['key']]
             if g:
-                grid += (f'<section class="sub-sec" id="sub-{sb["key"]}"><div class="sub-head"><h2>{e(sb["name"])}<small>{len(g)} 款</small></h2><p>{e(sb["desc"])}</p></div>'
+                # data-sub-count：分類頁依品牌篩選時，site.js 會同步更新數量並隱藏沒有商品的分組
+                grid += (f'<section class="sub-sec" id="sub-{sb["key"]}"><div class="sub-head"><h2>{e(sb["name"])}<small data-sub-count data-unit="{unit}">{len(g)} {unit}</small></h2><p>{e(sb["desc"])}</p></div>'
                          f'<div class="p-grid">{"".join(product_card(p) for p in g)}</div></section>')
         sub_jump = '<div class="frow sub-jump">' + ''.join(f'<a class="fchip" href="#sub-{sb["key"]}">{e(sb["name"])}</a>' for sb in c['subs']) + '</div>'
     else:
@@ -632,32 +821,58 @@ def build_category(c):
             + (f'<div class="pd-sec"><h2>{ic("list")}延伸閱讀</h2><ul class="cat-arts">{arts_html}</ul></div>' if arts_html else '')
             + (f'<div class="pd-sec"><h2>{ic("care")}相關服務</h2><p><a class="link" href="/services/{svc["slug"]}.html">{e(svc["name"])} {ic("arrow")}</a></p></div>' if svc else '')
             + '</aside>')
-    body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">品牌商品</span><h1>{e(c["name"])}</h1>'
+    # 頁首右側 4:3 代表圖：與首頁分類卡同一張（site.json categories[].image，spec §5.2）；沒有圖就維持單欄
+    hero_img = f'<div class="cat-hero-img">{img_html(c["image"], c["name"] + " 代表商品", lazy=False, priority=True)}</div>' if c.get('image') else ''
+    # 分類頁標題區下方情境橫幅：每分類一張專屬圖（softener 沿用既有，其餘為新生成專屬圖）
+    CAT_BANNERS = {
+        'ro': ('assets/img/banner-cat-ro-v1.webp', '廚下直輸 RO 與檯面龍頭情境示意'),
+        'combo': ('assets/img/banner-cat-combo-v1.webp', '淨熱一體機龍頭出熱水情境示意'),
+        'whole': ('assets/img/banner-cat-whole-v3.webp', '總進水端全戶過濾與軟水設備安裝實景', False),
+        'softener': ('assets/img/banner-softener-v1.webp', '全戶軟水生活情境示意'),
+        'drink': ('assets/img/banner-cat-drink-v1.webp', '廚下加熱器龍頭與飲水情境示意'),
+        'filter': ('assets/img/banner-cat-filter-v1.webp', '更換淨水器濾心情境示意'),
+    }
+    cb = CAT_BANNERS.get(c['key'])
+    cat_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html(cb[0], cb[1], ai=(cb[2] if len(cb) > 2 else True))}</div></section>' if cb else '')
+    # 分類專屬選購指南（site.json categories[].guide）
+    gd = c.get('guide') or {}
+    guide_html = ''
+    if gd:
+        gpts = ''.join(f'<li>{ic("check")}{e(x)}</li>' for x in gd.get('points', []))
+        guide_html = (f'<section class="sec sec-tight cat-guide"><div class="wrap"><div class="guide-card">'
+                      f'<div><span class="eyebrow">選購指南</span><h2>{e(gd["title"])}</h2>'
+                      + ''.join(f'<p>{e(x)}</p>' for x in gd.get('paras', []))
+                      + f'</div><ul class="guide-points">{gpts}</ul></div></div></section>')
+    body = (f'<section class="page-hero{" cat-hero" if hero_img else ""}"><div class="wrap"><div class="cat-hero-copy"><span class="eyebrow">品牌商品</span><h1>{e(c["name"])}</h1>'
             f'<p>{e(c["desc"])}</p>'
-            f'<ul class="cat-facts"><li><b>{len(items)}</b><span>款機型</span></li><li><b>{len(brands)}</b><span>個品牌</span></li><li><b>{rng}</b><span>售價區間</span></li></ul>'
+            f'<ul class="cat-facts"><li><b>{len(items)}</b><span>{"項濾心" if is_fl else "款機型"}</span></li><li><b>{len(brands)}</b><span>個品牌</span></li><li><b>{rng}</b><span>官方售價區間</span></li></ul>'
             f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{e(ask)}">{ic("line")}<span>LINE 預約諮詢</span></a>{fl_link}</div>'
-            f'{sub_jump}</div></section>'
+            f'{sub_jump}</div>{hero_img}</div></section>'
+            f'{cat_banner}'
             f'<section class="sec sec-tight"><div class="wrap cat-layout"><div data-catalog>'
             f'<div class="filters"><div class="frow" role="group" aria-label="依品牌篩選">{chips}</div></div>'
             f'<p class="result-count" aria-live="polite"></p>'
             f'{grid}'
             f'<div class="empty" hidden><p>這個品牌的產品整理中，歡迎加 LINE 詢問。</p></div></div>'
             f'{side}</div></section>'
+            f'{guide_html}'
             f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head"><h2>其他分類</h2></div><div class="brand-links">{others}</div></div></section>'
             f'{cta_band()}')
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": c['name'], "description": c['seoDesc'], "url": DOMAIN + path,
           "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
               {"@type": "ListItem", "position": i + 1, "url": DOMAIN + f'/products/{p["id"]}.html', "name": p['name']} for i, p in enumerate(items)]}}
-    page(path, c['seoTitle'], c['seoDesc'], body, active='/products/', crumbs=[('/products/', '品牌商品'), (None, c['short'])], ld=ld)
+    cdesc = c['seoDesc'].rstrip() + f' 目前整理 {len(items)} {"項濾心" if is_fl else "款機型"}、{len(brands)} 個品牌。'
+    page(path, c['seoTitle'], cdesc, body, active='/products/', crumbs=[('/products/', '品牌商品'), (None, c['short'])], ld=ld)
 
 def build_services():
     body = f'''<section class="page-hero"><div class="wrap">
-  <span class="eyebrow">服務項目</span><h1>全戶淨軟水規劃安裝</h1>
-  <p>全戶淨水、軟水與廚下設備規劃安裝，水塔與管路清洗及定期保養，施工前先說明流程與報價。</p>
+  <span class="eyebrow">服務項目</span><h1>居家用水清洗、淨水安裝與定期保養</h1>
+  <p>水塔、自來水管路與太陽能熱水器清洗，直輸 RO、全戶淨水與軟水規劃安裝，以及換濾心定期保養；施工前先說明流程與報價。</p>
 </div></section>
-<section class="sec sec-tight"><div class="wrap"><h2 class="sr-only">服務列表</h2><div class="s-grid">{"".join(service_card(s) for s in SERVICES)}</div></div></section>
+<section class="sec sec-tight"><div class="wrap"><h2 class="sr-only">服務列表</h2><div class="s-grid">{"".join(service_card(s, ph=True) for s in SERVICES)}</div></div></section>
 {cta_band()}'''
-    page('/services/', '服務項目：水塔清洗、水管清洗、淨水軟水安裝', '台南水塔清洗、自來水管路清洗、太陽能熱水器清洗、直輸 RO 安裝、全戶淨水與軟水安裝，以及換濾心定期保養服務。',
+    page('/services/', '服務項目：居家用水清洗、淨水安裝與定期保養',
+         f'{SITE["short"]}服務項目：水塔清洗、自來水管路清洗、太陽能熱水器清洗、直輸 RO 安裝、全戶淨水與軟水安裝，以及換濾心定期保養。台南到府施工，每項服務都列出施工流程與收費方式。',
          body, active='/services/', crumbs=[(None, '服務項目')])
     for s in SERVICES:
         build_service(s)
@@ -678,34 +893,75 @@ def build_service(s):
     src = f'<p class="note">參考資料：<a href="{e(s["source"])}" target="_blank" rel="noopener">{e(s["sourceText"])}</a></p>' if s.get('source') else ''
     line_txt = s.get('lineText') or f'您好，我想預約「{s["name"]}」的現場實地勘查。'
     line_btn = f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{e(line_txt)}">{ic("line")}<span>LINE 預約諮詢</span></a>'
+    # 首屏右側 4:3 情境示意圖（spec §5.5）：選填 heroImage（另裁 4:3）→ image；都沒有時用純裝飾佔位（aria-hidden，不放照片）
+    himg = s.get('heroImage') or s.get('image')
+    svc_media = (f'<div class="svc-media">{img_html(himg, s.get("imageAlt") or "", lazy=False, priority=True)}{ai_tag(s)}</div>' if himg
+                 else f'<div class="svc-media is-ph" aria-hidden="true">{ic(s["icon"], "ic huge")}</div>')
+    # 選填 beforeAfter：同一現場施工前後對比（實際施工照片）
+    ba = s.get('beforeAfter')
+    ba_html = ''
+    if ba:
+        cap = f'<figcaption>{e(ba["caption"])}</figcaption>' if ba.get('caption') else ''
+        ba_html = (f'<section class="sec sec-tight svc-shots"><div class="wrap narrow"><figure class="ba"><div class="ba-grid">'
+                   f'<div class="ba-item"><span class="ba-tag">清洗前</span>{img_html(ba["before"], ba.get("beforeAlt") or "")}</div>'
+                   f'<div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html(ba["after"], ba.get("afterAlt") or "")}</div>'
+                   f'</div>{cap}</figure></div></section>')
+    # 選填 photos：實際施工照片相簿（[{src, alt, caption}]，桌機兩欄、手機一欄；
+    # 直式圖加 is-portrait 用 3:4 格、橫式 4:3 格，同方向排同一列時格線對齊、不裁主體）
+    photos = s.get('photos') or []
+    photos_html = ''
+    if photos:
+        def photo_item(p):
+            wh = img_size(p['src'])
+            orient = ' is-portrait' if wh and wh[1] > wh[0] else ''
+            return (f'<figure class="svc-photo{orient}"><div class="svc-photo-img">{img_html(p["src"], p.get("alt") or "")}</div>'
+                    + (f'<figcaption>{e(p["caption"])}</figcaption>' if p.get('caption') else '') + '</figure>')
+        items = ''.join(photo_item(p) for p in photos)
+        note = f'<p class="svc-photos-note">{e(s["photosNote"])}</p>' if s.get('photosNote') else ''
+        photos_html = (f'<section class="sec sec-tight svc-shots"><div class="wrap narrow">'
+                       f'<div class="sec-head"><h2>{e(s.get("photosTitle") or "實際施工照片")}</h2></div>'
+                       f'<div class="svc-photos">{items}</div>{note}</div></section>')
+    # whole-house：主圖（首屏）之後的情境橫幅
+    svc_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-whole-house-v1.webp", "全戶淨水與軟水情境示意")}</div></section>'
+                  if s['slug'] == 'whole-house' else '')
+    # 選填 intro：服務介紹段落（主圖後、pains 前）
+    intro = s.get('intro') or []
+    intro_html = (f'<section class="sec sec-tight svc-overview"><div class="wrap narrow svc-intro"><h2>服務介紹</h2>'
+                  + ''.join(f'<p>{e(x)}</p>' for x in intro) + '</div></section>') if intro else ''
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
   <div><span class="eyebrow">台南在地服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
     <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
-  <div class="svc-badge">{ic(s["icon"], "ic huge")}</div>
+  {svc_media}
 </div></section>
-<section class="sec"><div class="wrap two-col">
+{svc_banner}
+{intro_html}
+<section class="sec svc-needs"><div class="wrap two-col">
   <div><h2 class="h-sm">這些情況，建議安排{e(s["name"])}</h2><ul class="pain-list">{pains}</ul></div>
   <div class="hl-box"><h2 class="h-sm">服務重點</h2><ul class="hl-list">{hl}</ul>{src}</div>
 </div></section>
+{ba_html}
+{photos_html}
 <section class="sec sec-soft" id="steps"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">施工流程</span><h2>{e(s["name"])}怎麼進行？</h2></div>
-  <ol class="steps">{steps}</ol>
+  <ol class="steps timeline-light">{steps}</ol>
 </div></section>
-<section class="sec"><div class="wrap narrow">
+<section class="sec svc-pricing"><div class="wrap narrow">
   <div class="sec-head"><span class="eyebrow">收費方式</span><h2>{e(s.get("priceHead") or "依房型與現場狀況報價")}</h2><p>{e(s.get("priceIntro") or "加 LINE 預約現場實地勘查，依現場狀況報價，確認後再施工。")}</p></div>
   <div class="table-wrap"><table class="tbl price-tbl"><thead><tr><th>類型</th><th>費用</th><th>計價依據</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>
 {rel}
-{f'<section class="sec"><div class="wrap narrow"><div class="sec-head"><h2>常見問題</h2></div>{faq_html(faqs)}</div></section>' if faqs else ''}
+{f'<section class="sec svc-faq"><div class="wrap narrow"><div class="sec-head"><h2>常見問題</h2></div>{faq_html(faqs)}</div></section>' if faqs else ''}
 {cta_band(s.get('ctaTitle') or f'預約{s["name"]}現場實地勘查', s.get('ctaText') or '告訴我們地址區域、房型與需求，我們會安排時間到府勘查並報價。')}'''
     ld = {"@context": "https://schema.org", "@type": "Service", "name": s['title'], "serviceType": s['name'], "description": s['lead'],
-          "provider": {"@type": "LocalBusiness", "name": SITE['name'], "url": DOMAIN + '/'},
-          "areaServed": [{"@type": "City", "name": x} for x in SITE['areas']]}
+          "provider": business_ref(), "areaServed": area_served()}
     sp = [r['price'] for r in s['pricing'] if r.get('price')]
     if sp: ld['offers'] = {"@type": "AggregateOffer", "priceCurrency": "TWD", "lowPrice": min(sp)}
     lds = [ld] + ([faq_ld(faqs)] if faqs else [])
-    page(f'/services/{s["slug"]}.html', s['title'], s['lead'], body, active='/services/',
-         crumbs=[('/services/', '服務項目'), (None, s['name'])], ld=lds)
+    sdesc = s.get('seoDesc') or (s['lead'].rstrip() + (' 服務重點：' + '、'.join(h.rstrip('。') for h in s['highlights'][:2]) + '。' if s.get('highlights') else ''))
+    og = og_file(f'og-svc-{s["slug"]}-v1.jpg')
+    page(f'/services/{s["slug"]}.html', s['title'], sdesc, body, active='/services/',
+         crumbs=[('/services/', '服務項目'), (None, s['name'])], ld=lds,
+         og_image=og, og_alt=(f'{s.get("imageAlt") or s["name"]}（情境示意）' if og else None))
 
 FILTER_CATS = ['ro', 'combo', 'whole', 'softener']
 
@@ -756,8 +1012,8 @@ def build_filters():
     remind = '您好，我想登記濾心更換提醒，我的機型是：'
     body = (f'<section class="page-hero"><div class="wrap">'
             f'<span class="eyebrow">濾心專區</span><h1>依機型找濾心，定期更換</h1>'
-            f'<p>先找到你家的機型，就能看到對應的濾心型號、建議更換週期與售價。不確定自己的機型？拍下機身型號標籤傳 LINE，我們幫你確認。</p>'
-            f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{ask}">{ic("line")}<span>傳機身照片確認濾心</span></a>'
+            f'<p>先找到你家的機型，就能看到對應的濾心型號、建議更換週期與官方售價。不確定自己的機型？拍下機身型號標籤傳 LINE，我們幫你確認。</p>'
+            f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{ask}">{ic("line")}<span>LINE 預約諮詢</span></a>'
             f'<a class="btn btn-ghost" href="/services/maintenance.html">到府換濾心服務</a></div>'
             f'<div class="frow fm-jump" aria-label="依類型跳到">{jumps}</div></div></section>'
             f'{secs}'
@@ -766,9 +1022,9 @@ def build_filters():
             f'<div class="p-grid">{"".join(product_card(p) for p in fl)}</div></div></section>'
             f'<section class="sec"><div class="wrap remind"><div>{ic("care", "ic big")}</div>'
             f'<div><h2>濾心到期，LINE 提醒你</h2><p>加入 LINE 並告訴我們機型與安裝日期，濾心快到期時我們會主動提醒，不用自己記。</p></div>'
-            f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{remind}">{ic("line")}<span>登記換濾心提醒</span></a></div></section>')
+            f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{remind}">{ic("line")}<span>LINE 預約諮詢</span></a></div></section>')
     page('/filters/', '濾心專區：依機型查詢淨水器濾心與更換週期',
-         '依機型查詢直輸 RO、淨熱一體機、全戶淨水與軟水設備的對應濾心型號、更換週期與售價，台南到府換濾心。',
+         f'依機型查詢直輸 RO、淨熱一體機、全戶淨水與軟水設備的對應濾心型號、建議更換週期與官方售價，共整理 {len(fl)} 項濾心耗材；不確定機型可拍型號標籤傳 LINE 確認。',
          body, active='/filters/', crumbs=[(None, '濾心專區')])
 
 # ---------- brands ----------
@@ -785,15 +1041,20 @@ def build_brands():
         items = brand_items(b)
         if not items: continue
         cats = sorted({p['cat'] for p in items}, key=order.get)
-        img = next((p['image'] for p in items if p['cat'] != 'filter'), items[0]['image'])
         cats_txt = '・'.join(e(CATS[k]['short']) for k in cats)
-        cards += (f'<a class="br-card" href="/brands/{b["slug"]}.html">{img_html(img, b["name"])}<span class="br-t"><b>{e(b["name"])}</b>'
-                  f'<small>{cats_txt}・共 {len(items)} 項</small></span></a>')
+        # 品牌卡只用文字品牌名，不放原廠 logo 或商品形象圖（spec §1.3、§5.4）；整卡連到品牌頁，官網連結另外疊在上層
+        site_a = (f'<a class="br-site" href="{e(b["site"])}" target="_blank" rel="noopener">品牌官網 {ic("arrow")}</a>') if b.get('site') else ''
+        desc = f'<p>{e(b["desc"])}</p>' if b.get('desc') else ''
+        cards += (f'<div class="br-card"><a class="br-name" href="/brands/{b["slug"]}.html"><b>{e(b["name"])}</b></a>{desc}'
+                  f'<small>{cats_txt}・共 {len(items)} 項</small>'
+                  f'<span class="br-foot"><span class="br-more">看 {len(items)} 項商品 {ic("arrow")}</span>{site_a}</span></div>')
     body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">品牌介紹</span><h1>依品牌瀏覽淨水設備</h1>'
-            f'<p>整理 {len(SITE["brands"])} 個品牌的淨水設備與濾心耗材。產品規格依各品牌公開資料整理，售價以品牌官方通路公告為準。</p></div></section>'
+            f'<p>整理 {len(SITE["brands"])} 個品牌的淨水設備與濾心耗材。產品規格依各品牌公開資料整理，官方售價以品牌官方通路公告為準。</p></div></section>'
             f'<section class="sec sec-tight"><div class="wrap br-grid">{cards}</div></section>{cta_band()}')
     page('/brands/', '淨水品牌介紹：依品牌瀏覽淨水器、軟水機與濾心',
-         '依品牌瀏覽 EVERPOLL、3M、BRITA、CLACK、AQUACLiO 等淨水設備與濾心耗材，台南安裝與保養。',
+         f'依品牌瀏覽 {sum(1 for b in SITE["brands"] if brand_items(b))} 個品牌的淨水設備與濾心耗材：'
+         + '、'.join(b['name'] for b in SITE['brands'] if brand_items(b))
+         + '。規格依各品牌公開資料整理，官方售價以品牌官方通路公告為準。',
          body, active='/products/', crumbs=[('/products/', '品牌商品'), (None, '品牌介紹')])
     for b in SITE['brands']:
         items = brand_items(b)
@@ -815,7 +1076,9 @@ def build_brands():
                 f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head"><h2>其他品牌</h2></div><div class="brand-links">{others}</div></div></section>'
                 f'{cta_band()}')
         ld = {"@context": "https://schema.org", "@type": "Brand", "name": b['name'], "url": DOMAIN + f'/brands/{b["slug"]}.html'}
-        page(f'/brands/{b["slug"]}.html', f'{b["name"]} 淨水設備與濾心', f'{b["name"]}：{b.get("desc", "")} 台南安裝、規格與售價。',
+        bcats = '、'.join(CATS[k]['short'] for k in sorted({p['cat'] for p in items}, key=lambda k: list(CATS).index(k)))
+        bdesc = f'{b["name"]}：{b.get("desc", "")} 本站整理 {len(items)} 項產品（{bcats}），含規格、官方售價與安裝說明。'
+        page(f'/brands/{b["slug"]}.html', f'{b["name"]} 淨水設備與濾心', bdesc,
              body, active='/products/', crumbs=[('/products/', '品牌商品'), ('/brands/', '品牌介紹'), (None, b['name'])], ld=ld)
 
 ART_CATS = ['選購指南', '濾心與保養', '安裝與空間規劃', '故障排查', '水質知識', '台南在地']
@@ -831,9 +1094,16 @@ REL_LABEL = {
 def rel_url(u):
     return cat_url(u.split('=')[1]) if u.startswith('/products/?cat=') else u
 
+def art_cover(x):
+    """文章封面（選配，spec §5.7）：文章自己的 cover，或 site.json articleCovers 依分類共用；都沒有就回傳空字串。"""
+    return x.get('cover') or (SITE.get('articleCovers') or {}).get(x.get('cat', '')) or ''
+
 def art_card(x):
-    return (f'<a class="art-card" href="/knowledge/{x["slug"]}.html"><span class="date">{e(x.get("cat", "水質知識"))}・{e(x["date"])}</span>'
-            f'<h2>{e(x["title"])}</h2><p>{e(x["desc"])}</p><span class="s-more">閱讀全文 {ic("arrow")}</span></a>')
+    cov = art_cover(x)
+    # 有封面才放 16:9 圖（裝飾性示意圖，alt 留空）；沒有封面時是純文字卡
+    media = f'<span class="art-media">{img_html(cov, "")}</span>' if cov else ''
+    return (f'<a class="art-card{" has-img" if cov else ""}" href="/knowledge/{x["slug"]}.html">{media}<span class="art-tag">{e(x.get("cat", "水質知識"))}</span>'
+            f'<h3>{e(x["title"])}</h3><p>{e(x["desc"])}</p><span class="art-foot"><span class="date">{e(x["date"])}</span><span class="s-more">閱讀全文 {ic("arrow")}</span></span></a>')
 
 def build_knowledge():
     present = [c for c in ART_CATS if any(x.get('cat') == c for x in ARTICLES)]
@@ -844,8 +1114,11 @@ def build_knowledge():
         for i, c in enumerate(present))
     body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">水質知識</span><h1>選購與保養前，先看懂這些</h1>'
             f'<p>共 {len(ARTICLES)} 篇，整理淨水、軟水、濾心保養、故障排查與台南在地用水知識。</p>'
-            f'<div class="frow fm-jump">{jumps}</div></div></section>{secs}{cta_band()}')
-    page('/knowledge/', '水質知識：淨水器選購、濾心保養與水塔清洗', '淨水器怎麼選、濾心多久換、熱水器黃水怎麼辦、水塔多久洗一次？整理選購、保養與台南在地用水知識。',
+            f'<div class="frow fm-jump">{jumps}</div></div></section>'
+            f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-hard-water-v1.webp", "硬水水垢問題示意")}</div></section>'
+            f'{secs}{cta_band()}')
+    page('/knowledge/', '水質知識：淨水器選購、濾心保養與水塔清洗',
+         f'淨水器怎麼選、濾心多久換、熱水器黃水怎麼辦、水塔多久洗一次？共 {len(ARTICLES)} 篇文章，分為' + '、'.join(present) + '等主題。',
          body, active='/knowledge/', crumbs=[(None, '水質知識')])
     for x in ARTICLES:
         parts = []
@@ -864,37 +1137,76 @@ def build_knowledge():
         others = ''.join(f'<li><a href="/knowledge/{o["slug"]}.html">{e(o["title"])}</a></li>' for o in sib[:5])
         rel = ''.join(f'<a class="btn btn-ghost btn-sm" href="{rel_url(u)}">{e(REL_LABEL.get(u, u))}</a>' for u in x.get('related', []))
         rel = f'<div class="art-rel"><h2>相關服務與產品</h2><div>{rel}</div></div>' if rel else ''
-        body = f'''<article class="article wrap narrow">
+        cov = art_cover(x)
+        cover_html = (f'<figure class="art-cover">{img_html(cov, x["title"] + " 文章封面示意圖", lazy=False)}</figure>' if cov else '')
+        ART_CTA = {
+            '濾心與保養': ('濾心該換了嗎？傳型號確認', '拍下機身型號標籤傳到 LINE，我們幫你確認適用濾心與更換週期，再約到府更換。'),
+            '故障排查': ('設備出狀況？先傳照片給我們看', '把異常狀況拍照或錄影傳到 LINE，我們先協助判斷，必要時再約到府檢修。'),
+            '選購指南': ('不知道選哪台？先聊聊你家狀況', '加 LINE 告訴我們家庭人口、用水習慣與預算，我們依需求建議適合的機型，不硬推。'),
+            '安裝與空間規劃': ('櫥下空間夠不夠？傳照片評估', '拍下櫥下與檯面照片傳到 LINE，我們先協助評估安裝條件，再約現場確認。'),
+            '台南在地': ('你家用水也有這些問題？', '加 LINE 預約現場實地勘查，到府看過水塔、管路與設備狀況再給具體建議。'),
+            '水質知識': ('想改善家裡的水？先問我們', '加 LINE 描述你遇到的用水問題，我們依狀況建議處理方式，必要時到府勘查。'),
+        }
+        cta_t, cta_d = ART_CTA.get(x.get('cat'), ('想直接問我們？', '加 LINE 預約現場實地勘查，到府看過再給你具體建議。'))
+        # 單欄閱讀版：內文 720px＋右側 300px 側欄（CTA 卡 sticky）；手機側欄移到文末（spec §5.7）
+        body = f'''<div class="wrap art-layout">
+<article class="article">
   <header><span class="eyebrow">{e(x.get("cat", "水質知識"))}</span><h1>{e(x["title"])}</h1><p class="date">{e(x["date"])}・{e(SITE["short"])}</p></header>
+  {cover_html}
   <div class="prose">{"".join(parts)}{src}</div>
   {rel}
-  <aside class="art-cta"><h2>想直接問我們？</h2><p>加 LINE 預約現場實地勘查，到府看過再給你具體建議。</p><a class="btn btn-line" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a></aside>
+</article>
+<div class="art-side">
+  <aside class="art-cta"><h2>{e(cta_t)}</h2><p>{e(cta_d)}</p><a class="btn btn-line" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a></aside>
   <nav class="more-arts"><h2>延伸閱讀</h2><ul>{others}</ul></nav>
-</article>'''
+</div>
+</div>'''
         url = DOMAIN + f'/knowledge/{x["slug"]}.html'
+        # 分享圖與 JSON-LD image：優先用文章專屬 JPG（tools/make_og.py），其次封面原圖，都沒有才用預設 OG 圖
+        og = og_file(f'og-cover-{x["slug"]}-v1.jpg')
+        art_imgs = [DOMAIN + '/' + p.lstrip('/') for p in (og, x.get('cover')) if p] or [DOMAIN + '/' + DEFAULT_OG]
+        # description：文章摘要＋內文小標（皆取自文章本身），可在 articles.json 用 seoDesc 覆寫
+        adesc = x.get('seoDesc') or x['desc'].rstrip()
+        if not x.get('seoDesc') and len(adesc) < 90:
+            heads = [blk[1].rstrip('？?。') for blk in x['blocks'] if blk[0] == 'h2']
+            picked = []
+            for h in heads:
+                if len(adesc) + len('本文整理：' + '、'.join(picked + [h])) > 150: break
+                picked.append(h)
+            if picked: adesc += ' 本文整理：' + '、'.join(picked) + '。'
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": x['title'], "description": x['desc'], "datePublished": x['date'],
-              "dateModified": x.get('updated', x['date']), "mainEntityOfPage": url, "image": DOMAIN + '/' + DEFAULT_OG, "inLanguage": "zh-Hant-TW",
+              "dateModified": x.get('updated', x['date']), "mainEntityOfPage": url, "image": art_imgs, "inLanguage": "zh-Hant-TW",
               "author": {"@type": "Organization", "name": SITE['name'], "url": DOMAIN + '/'}, "publisher": {"@type": "Organization", "name": SITE['name'], "url": DOMAIN + '/'}}
-        page(f'/knowledge/{x["slug"]}.html', x['title'], x['desc'], body, active='/knowledge/',
-             crumbs=[('/knowledge/', '水質知識'), (None, x['title'])], ld=ld, og_type='article')
+        page(f'/knowledge/{x["slug"]}.html', x['title'], adesc, body, active='/knowledge/',
+             crumbs=[('/knowledge/', '水質知識'), (None, x['title'])], ld=ld, og_type='article',
+             og_image=og, og_alt=(f'{x["title"]}（文章封面示意圖）' if og else None),
+             lastmod=x.get('updated') or x.get('date'))
 
 def build_static():
     brands = ''.join(f'<li>{e(b["name"])}</li>' for b in SITE['brands'])
-    body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">關於我們</span><h1>{e(SITE["name"])}</h1><p class="slogan-lg">{e(SITE.get("slogan",""))}・{e(SITE.get("tagline",""))}</p><p>{e(SITE["description"])}</p></div></section>
-<section class="sec sec-tight"><div class="wrap two-col">
+    # 關於我們（spec §5.6）：暖色底；頁首右側照片只用真實照片（site.json aboutImage），沒有就不放圖
+    about_img = f'<div class="about-photo">{img_html(SITE["aboutImage"], SITE["name"], lazy=False)}</div>' if SITE.get('aboutImage') else ''
+    body = f'''<section class="page-hero page-hero-warm{" has-photo" if about_img else ""}"><div class="wrap"><div><span class="eyebrow">關於我們</span><h1>{e(SITE["name"])}</h1><p class="slogan-lg">{e(SITE.get("slogan",""))}・{e(SITE.get("tagline",""))}</p><p>{e(SITE["description"])}</p></div>{about_img}</div></section>
+<section class="sec sec-tight sec-warm about-main"><div class="wrap two-col">
   <div class="prose"><h2>我們做什麼</h2>
     <p>{e(SITE["short"])}專注在居家用水的完整解決方案：從水塔、自來水管路的清洗，到全戶淨水、全戶軟水，再到廚房的直輸 RO 與廚下加熱器，以及後續的濾心更換與保養。</p>
     <p>每個家庭的水質、房型與預算都不一樣。我們的做法是先了解你家的狀況，必要時先到府實地勘查，再建議真正需要的設備，避免花冤枉錢。</p>
     <h2>我們的原則</h2>
-    <ul><li>產品標示售價，服務依現場透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
+    <ul><li>官方售價含標準安裝；清洗服務與現場加項依現場狀況透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
   </div>
   <div class="hl-box"><h2 class="h-sm">銷售品牌</h2><ul class="brand-list">{brands}</ul></div>
+</div></section>
+<section class="sec sec-dark"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">服務流程</span><h2>從諮詢到完工，每一步都清楚</h2></div>
+  <ol class="process timeline">{process_items()}</ol>
 </div></section>{cta_band()}'''
-    page('/about.html', '關於我們', f'{SITE["name"]}：{SITE["description"]}', body, active='/about.html', crumbs=[(None, '關於我們')])
+    page('/about.html', '關於我們',
+         f'認識{SITE["name"]}（{SITE.get("slogan", "")}）：從水塔、自來水管路清洗到全戶淨水、軟水與直輸 RO 規劃安裝，先了解你家的水再建議設備；說明我們的服務原則、銷售品牌與服務流程。',
+         body, active='/about.html', crumbs=[(None, '關於我們')])
 
     body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">常見問題</span><h1>淨水設備與清洗服務常見問題</h1><p>找不到答案？直接加 LINE 問我們。</p></div></section>
 <section class="sec sec-tight"><div class="wrap narrow">{faq_html(SITE["faqs"])}</div></section>{cta_band()}'''
-    page('/faq.html', '常見問題', '水塔多久洗一次、廚下加熱器怎麼裝、軟水機要加鹽嗎？淨水設備與清洗服務常見問題。', body,
+    page('/faq.html', '常見問題', f'水塔多久洗一次、廚下加熱器怎麼裝、軟水機要加鹽嗎？整理 {len(SITE["faqs"])} 題淨水設備、軟水設備與清洗服務的常見問題，找不到答案可直接加 LINE 詢問。', body,
          active='/faq.html', crumbs=[(None, '常見問題')], ld=faq_ld(SITE['faqs']))
 
     rows = []
@@ -904,40 +1216,78 @@ def build_static():
     if C.get('address'): rows.append(f'<li>{ic("pin")}<div><b>地址</b><a href="https://www.google.com/maps/search/?api=1&amp;query={quote(C["address"])}" target="_blank" rel="noopener">{e(C["address"])}</a></div></li>')
     if C.get('hours'): rows.append(f'<li>{ic("list")}<div><b>營業時間</b><span>{e(C["hours"])}</span></div></li>')
     if C.get('taxId'): rows.append(f'<li>{ic("list")}<div><b>統一編號</b><span>{e(C["taxId"])}</span></div></li>')
-    pending = '' if (C.get('lineId') or C.get('lineUrl')) else '<p class="notice">LINE 加好友連結準備中，現在請直接來電預約現場實地勘查。</p>'
+    has_line = bool(C.get('lineId') or C.get('lineUrl'))
+    tno = C.get('mobile') or C.get('phone')  # 沒有 LINE 連結時改用電話；手機、市話都沒有就不放按鈕（不 KeyError）
+    if has_line:
+        contact_cta = (f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>'
+                       f'<div class="line-qr"><img src="/assets/img/line-qr.jpg" width="160" height="160" alt="{e(SITE["short"])} LINE 好友 QR Code"><p>電腦版請用手機 LINE 掃描加好友</p></div>')
+    elif tno:
+        contact_cta = f'<a class="btn btn-primary btn-lg" href="tel:{tel(tno)}">{ic("phone")}<span>撥打 {e(tno)}</span></a>'
+    else:
+        contact_cta = ''
+    pending = '' if has_line else '<p class="notice">LINE 加好友連結準備中，現在請直接來電預約現場實地勘查。</p>'
     tips = ''.join(f'<li>{ic("check")}{e(t)}</li>' for t in ['您的區域（例如：台南市東區）與房型', '想詢問的設備或服務', '方便到府勘查的日期與時段'])
     body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">聯絡我們</span><h1>加 LINE，預約現場實地勘查</h1><p>師傅到府看過管路與環境，建議與報價最準確。</p></div></section>
 <section class="sec sec-tight"><div class="wrap two-col">
   <div class="contact-box">{pending}<ul class="contact-rows">{"".join(rows)}</ul>
-    {f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a><div class="line-qr"><img src="/assets/img/line-qr.jpg" width="160" height="160" alt="鴻達淨水 LINE 好友 QR Code"><p>電腦版請用手機 LINE 掃描加好友</p></div>' if (C.get('lineId') or C.get('lineUrl')) else f'<a class="btn btn-primary btn-lg" href="tel:{tel(C["mobile"])}">{ic("phone")}<span>撥打 {e(C["mobile"])}</span></a>'}</div>
+    {contact_cta}</div>
   <div class="hl-box"><h2 class="h-sm">詢問時請提供</h2><ul class="hl-list">{tips}</ul></div>
 </div></section>'''
-    page('/contact.html', '聯絡我們', f'聯絡{SITE["name"]}：加 LINE 預約淨水設備與清洗服務的現場實地勘查。', body, crumbs=[(None, '聯絡我們')])
+    page('/contact.html', '聯絡我們',
+         f'聯絡{SITE["name"]}：加 LINE 或來電，預約淨水設備與清洗服務的現場實地勘查。詢問時請提供區域與房型、想詢問的設備或服務，以及方便到府的時段。',
+         body, crumbs=[(None, '聯絡我們')])
 
-    body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">互動選購</span><h1>3 步驟找出適合你家的淨水方案</h1><p>回答三個問題，立即看到建議組合，結果可以直接傳到 LINE。</p></div></section>
-<section class="sec sec-tight"><div class="wrap narrow">{QUIZ}</div></section>'''
-    page('/finder.html', '3 步驟找出適合你家的淨水方案', '回答住宅型態、用水需求與預算三個問題，找出適合的淨水、軟水或清洗方案。', body, crumbs=[(None, '3 步驟找方案')])
+    body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">互動選購</span><h1>3 步驟找出適合你家的淨水方案</h1><p>回答三個問題，立即看到建議組合；加入 LINE 好友告訴我們測驗需求，即可預約諮詢。</p></div></section>
+<section class="sec sec-tight"><div class="wrap narrow">{QUIZ}</div></section>
+{cta_band('想直接跟師傅討論？', '測驗結果僅供參考。加 LINE 傳需求、預約現場實地勘查，師傅到府確認後再給你合適的方案與報價。', finder=False)}'''
+    page('/finder.html', '3 步驟找出適合你家的淨水方案',
+         '回答住宅型態、最在意的用水問題與預算三個問題，立即看到直輸 RO、全戶過濾、全戶軟水或水塔與管路清洗的建議組合；測驗結果僅供參考，可再加 LINE 預約諮詢。',
+         body, crumbs=[(None, '3 步驟找方案')])
 
     body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">404</span><h1>找不到這個頁面</h1><p>頁面可能已移動或更新。</p>
-<div class="hero-cta"><a class="btn btn-primary" href="/">回到首頁</a><a class="btn btn-ghost" href="/products/">看品牌商品</a></div></div></section>'''
+<div class="hero-cta"><a class="btn btn-primary" href="/">回到首頁</a><a class="btn btn-ghost" href="/products/">看品牌商品</a></div></div></section>
+{cta_band('找不到想看的內容？', '加 LINE 告訴我們你想找的設備或服務，或預約現場實地勘查，師傅到府確認後再給你合適的方案與報價。')}'''
     page('/404.html', '找不到頁面', '您要找的頁面不存在或已移除，請回到首頁或瀏覽品牌商品、服務項目。', body, noindex=True)
 
+def valid_date(s):
+    try:
+        datetime.date.fromisoformat(str(s))
+        return True
+    except ValueError:
+        return False
+
 def build_meta():
-    today = datetime.date.today().isoformat()
-    urls = ''.join(f'<url><loc>{e(DOMAIN + p)}</loc><lastmod>{today}</lastmod></url>' for p in OUT_PAGES)
-    with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
-        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    with open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8') as f:
-        if SITE.get('indexable'):
-            f.write(f'User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n')
-        else:
-            f.write('# 網站建置中，暫不開放搜尋引擎索引（data/site.json 的 indexable 改為 true 即開放）\nUser-agent: *\nDisallow: /\n')
+    # lastmod 只放確實知道的內容日期（文章 updated／date）；其他頁省略，不用 build 當天日期充數
+    bad = [(p, lm) for p, lm in OUT_PAGES if lm and not valid_date(lm)]
+    if bad: raise ValueError('sitemap lastmod 不是 YYYY-MM-DD：' + '、'.join(f'{p}（{lm}）' for p, lm in bad))
+    urls = ''.join(f'<url><loc>{e(DOMAIN + p)}</loc>' + (f'<lastmod>{lm}</lastmod>' if lm else '') + '</url>' for p, lm in OUT_PAGES)
+    OUTPUT['sitemap.xml'] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+    if SITE.get('indexable'):
+        OUTPUT['robots.txt'] = f'User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n'
+    else:
+        OUTPUT['robots.txt'] = '# 網站建置中，暫不開放搜尋引擎索引（data/site.json 的 indexable 改為 true 即開放）\nUser-agent: *\nDisallow: /\n'
+
+def write_output():
+    """所有頁面都已在記憶體產生成功後才執行：先確認輸出路徑都在允許範圍，再刪舊輸出資料夾並寫入。
+    任何頁面產生失敗（資料缺欄位等）都會在這之前丟出例外，現有網站檔案不會被刪或改到一半。"""
+    for rel in OUTPUT:
+        top = rel.split('/')[0]
+        if '..' in rel.split('/') or not ('/' not in rel or top in OUT_DIRS):
+            raise ValueError(f'輸出路徑不在允許範圍：{rel}')
+    for d in OUT_DIRS:
+        shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
+    for rel, doc in OUTPUT.items():
+        out = os.path.join(ROOT, rel)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(doc)
 
 def main():
-    for d in ('products', 'services', 'knowledge', 'filters', 'brands'):
-        shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
     build_home(); build_products(); build_services(); build_filters(); build_brands(); build_knowledge(); build_static(); build_meta()
+    write_output()
     print(f'已產生 {len(OUT_PAGES)} 個頁面（版本 {V}）')
+    if SHORT_DESC:
+        print('提醒：以下頁面 description 少於 60 字，請補寫專屬說明：' + '、'.join(f'{p}（{n}）' for p, n in SHORT_DESC))
 
 if __name__ == '__main__':
     main()

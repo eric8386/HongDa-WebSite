@@ -49,6 +49,8 @@
     var btns = root.querySelectorAll('.fchip[data-f], .ctab[data-f]');
     var sel = root.querySelector('select[data-f]');
     var info = root.querySelector('.cat-info');
+    var subs = [].slice.call(root.querySelectorAll('.sub-sec'));
+    var jumps = subs.length ? [].slice.call(document.querySelectorAll('.sub-jump a[href^="#sub-"]')) : [];
     var arrow = ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function n(cat, brand) {
       return cards.filter(function (c) { return (!cat || c.dataset.cat === cat) && (!brand || c.dataset.brand === brand); }).length;
@@ -87,6 +89,17 @@
         lc.hidden = !cb; if (cb) { lc.href = cb.dataset.url; lc.innerHTML = '看分類介紹與安裝條件' + arrow; }
         lb.hidden = !bo; if (bo) { lb.href = bo.dataset.url; lb.innerHTML = '看品牌介紹' + arrow; }
       }
+      /* 分類頁分組（全戶淨水：前置過濾／全戶濾淨）：同步數量，沒有商品的分組整段隱藏 */
+      subs.forEach(function (sec) {
+        var k = sec.querySelectorAll('.p-card:not([hidden])').length;
+        sec.hidden = k === 0;
+        var sm = sec.querySelector('[data-sub-count]');
+        if (sm) sm.textContent = k + ' ' + (sm.getAttribute('data-unit') || '款');
+      });
+      jumps.forEach(function (a) {
+        var t = root.ownerDocument.getElementById(a.getAttribute('href').slice(1));
+        a.hidden = !!(t && t.hidden);
+      });
       count.textContent = '共 ' + shown + ' 項產品';
       empty.hidden = shown > 0;
       var q = new URLSearchParams();
@@ -137,14 +150,29 @@
     var steps = quiz.querySelectorAll('.q-step');
     var marks = quiz.querySelectorAll('.quiz-steps li');
     var prev = quiz.querySelector('[data-prev]');
+    var next = quiz.querySelector('[data-next]');
     var form = quiz.querySelector('.quiz-form');
     var result = quiz.querySelector('.q-result');
     var cur = 0;
+    var timer = null;
+    function answered(i) { return !!steps[i].querySelector('input:checked'); }
+    function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
     function go(i) {
+      cancel();
       cur = i;
       steps.forEach(function (s, j) { s.classList.toggle('on', j === i); });
       marks.forEach(function (m, j) { m.classList.toggle('on', j <= i); });
       prev.hidden = i === 0;
+      if (next) {
+        /* returning to an answered step: allow keeping the same answer */
+        next.hidden = !answered(i);
+        next.textContent = i < steps.length - 1 ? '下一步' : '看建議結果';
+      }
+    }
+    function advance() {
+      cancel();
+      if (!answered(cur)) return;
+      if (cur < steps.length - 1) go(cur + 1); else finish();
     }
     function answers() {
       var a = {};
@@ -158,16 +186,16 @@
       var a = answers();
       var recs = recommend(a);
       var sum = LABEL.home[a.home] + '・' + LABEL.need[a.need] + '・預算' + LABEL.budget[a.budget];
-      var msg = '您好，我用網站 3 步驟測驗：' + sum + '。想請你們幫我評估適合的方案。';
       var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
       result.innerHTML =
-        '<h3>建議你可以先看這些方案</h3><p class="q-sum">' + esc(sum) + '</p><ul class="q-recs">' +
+        '<h2>建議你可以先看這些方案</h2><p class="q-sum">' + esc(sum) + '</p><ul class="q-recs">' +
         recs.map(function (r) {
           return '<li><a href="' + r.h + '"><span><b>' + esc(r.t) + '</b><small>' + esc(r.d) + '</small></span>' +
             '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>';
         }).join('') +
-        '</ul><div class="q-actions"><a class="btn btn-line" href="' + esc(lineLink(msg)) + '">把結果傳到 LINE 請專人評估</a>' +
-        '<button type="button" class="btn btn-ghost" data-restart>重新測驗</button></div>';
+        '</ul><div class="q-actions"><a class="btn btn-line" href="' + esc(SITE.lineUrl || '/contact.html') + '">LINE 預約諮詢</a>' +
+        '<button type="button" class="btn btn-ghost" data-restart>重新測驗</button></div>' +
+        '<p class="q-line-hint">加入 LINE 好友後，告訴我們上面的測驗需求即可，我們會協助評估並預約現場實地勘查。</p>';
       form.hidden = true;
       quiz.querySelector('.quiz-steps').hidden = true;
       result.hidden = false;
@@ -177,8 +205,13 @@
     }
     form.addEventListener('change', function (ev) {
       if (ev.target.type !== 'radio') return;
-      setTimeout(function () { if (cur < steps.length - 1) go(cur + 1); else finish(); }, 180);
+      if (!steps[cur].contains(ev.target)) return;
+      if (next) next.hidden = false;
+      /* rapid re-selection only restarts the delay: one answer advances one step */
+      cancel();
+      timer = setTimeout(advance, 180);
     });
+    if (next) next.addEventListener('click', advance);
     prev.addEventListener('click', function () { if (cur > 0) go(cur - 1); });
     go(0);
   });
