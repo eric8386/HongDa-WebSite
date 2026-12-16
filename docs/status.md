@@ -17,6 +17,7 @@
 - 首頁精緻度提升：產品分類區淡藍水波紋理底、互動選購漸層底、全站卡片柔和陰影與圖示磚漸層、各區塊英文小眉標＋細線、品牌膠囊淡底陰影、為什麼選擇區補全戶淨水橫幅（Claude 實作、Codex 審查修正橫幅裁切、Claude SEO 檢查通過）
 - .codex-attachments 已檢查無敏感資料，維持歷史
 - 移除 footer 小 QR 只留 CTA 大 QR；首頁快速入口六卡統一三列、說明完整顯示不截斷、標題與連結基線對齊（≤360px 單欄）
+- OG 分享圖 og-image-v1.jpg（1200×630，logo 實圖＋hero 情境合成，Codex 製作）換上全站預設 og:image（商品頁保留商品圖），補 og:image 寬高/alt，文章 JSON-LD image 加封面；六服務頁主圖加 fetchpriority=high
 
 ## 待決定／待提供
 - 信任區／關於頁真實照片（等朱世文提供）

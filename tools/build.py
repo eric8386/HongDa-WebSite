@@ -33,7 +33,7 @@ BRANDS = {b['key']: b for b in SITE['brands']}
 C = SITE['contact']
 DOMAIN = SITE['domain'].rstrip('/')
 OUT_PAGES = []  # for sitemap
-DEFAULT_OG = next((p['image'] for p in PRODUCTS if p['id'] == 'brita-mypure-gr-1000' and p.get('image')), PRODUCTS[0]['image'])
+DEFAULT_OG = 'assets/img/og-image-v1.jpg'
 
 def e(s):
     return html.escape(str(s if s is not None else ''), quote=True)
@@ -180,7 +180,10 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
     if crumbs: lds.append(crumbs_ld([('/', '首頁')] + crumbs))
     if ld: lds += ld if isinstance(ld, list) else [ld]
     canonical = DOMAIN + path
-    ogimg = DOMAIN + '/' + og_image if og_image else ''
+    ogimg = DOMAIN + '/' + og_image.lstrip('/') if og_image else ''
+    og_wh = img_size(og_image) if og_image else None
+    og_extra = (f'\n  <meta property="og:image:width" content="{og_wh[0]}">\n  <meta property="og:image:height" content="{og_wh[1]}">' if og_wh else '')
+    og_extra += f'\n  <meta property="og:image:alt" content="{e(t)}">' if ogimg else ''
     site_js = json.dumps({"lineId": C.get('lineId', ''), "lineUrl": C.get('lineUrl', ''), "version": V}, ensure_ascii=False)
     doc = f'''<!doctype html>
 <html lang="zh-Hant-TW">
@@ -201,7 +204,7 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
   <meta property="og:title" content="{e(t)}">
   <meta property="og:description" content="{e(desc)}">
   <meta property="og:url" content="{e(canonical)}">
-  {f'<meta property="og:image" content="{e(ogimg)}">' if ogimg else ''}
+  {f'<meta property="og:image" content="{e(ogimg)}">{og_extra}' if ogimg else ''}
   <meta name="theme-color" content="#0a4fb4">
   <link rel="icon" href="{a("assets/img/favicon-32.png")}" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="{a("assets/img/favicon-180.png")}">
@@ -270,15 +273,16 @@ def img_size(rel):
     _SIZES[rel] = wh
     return wh
 
-def img_html(src, alt, cls='', lazy=True):
+def img_html(src, alt, cls='', lazy=True, priority=False):
     if not src:
         return f'<div class="ph {cls}" role="img" aria-label="{e(alt)}">{ic("filter", "ph-ic")}<span>圖片準備中</span></div>'
     thumb = src.replace('assets/catalog/', 'assets/catalog/thumb/', 1)
     use = thumb if os.path.exists(os.path.join(ROOT, thumb.lstrip('/'))) else src
     lz = ' loading="lazy"' if lazy else ''
+    fp = ' fetchpriority="high"' if priority else ''
     wh = img_size(use)
     dim = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
-    return f'<img class="{cls}" src="{a(use)}" alt="{e(alt)}"{dim}{lz} decoding="async">'
+    return f'<img class="{cls}" src="{a(use)}" alt="{e(alt)}"{dim}{lz}{fp} decoding="async">'
 
 def banner_html(src, alt, cls=''):
     """寬版圓角情境橫幅（lazy），樣式見 site.css .banner；cls 可加 is-wide 等修飾類別"""
@@ -544,7 +548,7 @@ def build_home():
 </div></section>
 {cta_band()}'''
     page('/', f'{SITE["short"]}｜台南淨水器安裝・水塔清洗・水管清洗・軟水設備', SITE['description'], body, active='/',
-         ld=[faq_ld(SITE['faqs'][:5])], og_image=hero_p['image'], full_title=True)
+         ld=[faq_ld(SITE['faqs'][:5])], full_title=True)
 
 def build_products():
     tabs = '<button type="button" class="ctab on" data-f="cat" data-v="">全部<small></small></button>' + ''.join(
@@ -765,7 +769,7 @@ def build_service(s):
     line_btn = f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{e(line_txt)}">{ic("line")}<span>LINE 預約諮詢</span></a>'
     # 首屏右側 4:3 情境示意圖（spec §5.5）：選填 heroImage（另裁 4:3）→ image；都沒有時用純裝飾佔位（aria-hidden，不放照片）
     himg = s.get('heroImage') or s.get('image')
-    svc_media = (f'<div class="svc-media">{img_html(himg, s.get("imageAlt") or "", lazy=False)}</div>' if himg
+    svc_media = (f'<div class="svc-media">{img_html(himg, s.get("imageAlt") or "", lazy=False, priority=True)}</div>' if himg
                  else f'<div class="svc-media is-ph" aria-hidden="true">{ic(s["icon"], "ic huge")}</div>')
     # 選填 beforeAfter：同一現場施工前後對比（實際施工照片）
     ba = s.get('beforeAfter')
@@ -1010,8 +1014,10 @@ def build_knowledge():
 </div>
 </div>'''
         url = DOMAIN + f'/knowledge/{x["slug"]}.html'
+        art_imgs = [DOMAIN + '/' + DEFAULT_OG.lstrip('/')]
+        if art_cover(x): art_imgs.append(DOMAIN + '/' + art_cover(x).lstrip('/'))
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": x['title'], "description": x['desc'], "datePublished": x['date'],
-              "dateModified": x.get('updated', x['date']), "mainEntityOfPage": url, "image": DOMAIN + '/' + DEFAULT_OG, "inLanguage": "zh-Hant-TW",
+              "dateModified": x.get('updated', x['date']), "mainEntityOfPage": url, "image": art_imgs, "inLanguage": "zh-Hant-TW",
               "author": {"@type": "Organization", "name": SITE['name'], "url": DOMAIN + '/'}, "publisher": {"@type": "Organization", "name": SITE['name'], "url": DOMAIN + '/'}}
         page(f'/knowledge/{x["slug"]}.html', x['title'], x['desc'], body, active='/knowledge/',
              crumbs=[('/knowledge/', '水質知識'), (None, x['title'])], ld=ld, og_type='article')
