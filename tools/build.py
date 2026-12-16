@@ -325,18 +325,20 @@ def service_card(s, ph=False):
   <span class="s-more">了解流程與預約勘查 {ic("arrow")}</span>
 </a>'''
 
-def cta_band(title='不確定該選哪一種？先加 LINE 問問看', text='加 LINE 預約現場實地勘查，師傅到府確認管路、空間與水質後，再給你合適的方案與報價。'):
+def cta_band(title='不確定該選哪一種？先加 LINE 問問看', text='加 LINE 預約現場實地勘查，師傅到府確認管路、空間與水質後，再給你合適的方案與報價。', finder=True):
     # 頁尾 CTA 三欄：標題說明｜3 個小步驟｜QR＋LINE 按鈕＋電話（spec §4.11；手機隱藏 QR）
     qr = (f'<figure class="cta-qr"><img src="/assets/img/line-qr.jpg" width="160" height="160" loading="lazy" alt="{e(SITE["short"])} LINE 好友 QR Code">'
           '<figcaption>手機 LINE 掃描<br>加好友諮詢</figcaption></figure>') if (C.get('lineUrl') or C.get('lineId')) else ''
     tno = C.get('mobile') or C.get('phone')
     phone = f'<a class="cta-tel" href="tel:{tel(tno)}">{ic("phone")}<span>{e(tno)}</span></a>' if tno else ''
+    # finder=False：finder 頁本身不再顯示「3 步驟找方案」連結
+    finder_link = f'<a class="cta-finder" href="/finder.html">3 步驟找方案 {ic("arrow")}</a>' if finder else ''
     steps = ''.join(f'<li><span class="cs-ic">{ic(i)}</span><span>{t}</span></li>' for i, t in (('line', '加 LINE'), ('list', '傳需求'), ('house', '預約勘查')))
     return f'''<section class="cta-band"><div class="wrap cta-inner">
   <div class="cta-copy"><h2>{e(title)}</h2><p>{e(text)}</p></div>
   <ol class="cta-steps">{steps}</ol>
   <div class="cta-act">{qr}<div class="cta-actions"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
-  {phone}<a class="cta-finder" href="/finder.html">3 步驟找方案 {ic("arrow")}</a></div></div>
+  {phone}{finder_link}</div></div>
 </div></section>'''
 
 def faq_html(items):
@@ -643,7 +645,7 @@ def build_product(p):
     if p['cat'] == 'drink': svc = next(s for s in SERVICES if s['slug'] == 'maintenance')
     line_txt = f'您好，我想詢問 {p["name"]}（{p["model"]}）的價格與安裝。'
     body = f'''<section class="pd wrap">
-  <div class="pd-media">{img_html(p["image"], p["name"] + " 產品照片", "pd-img", lazy=False)}</div>
+  <div class="pd-media">{img_html(p["image"], p["name"] + " 產品照片", "pd-img", lazy=False, priority=True)}</div>
   <div class="pd-info">
     <div class="pd-tags"><a class="chip" href="{cat_url(c["key"])}">{e(c["short"])}</a>{f'<a class="chip" href="{cat_url(c["key"])}#sub-{sub_of(p)["key"]}">{e(sub_of(p)["name"])}</a>' if sub_of(p) else ""}<a class="chip chip-soft" href="/brands/{b["slug"]}.html">{e(b["name"])}</a>{f'<span class="chip chip-soft">{e(p["label"])}</span>' if p.get("label") else ""}</div>
     <h1>{e(p["name"])}</h1>
@@ -716,7 +718,7 @@ def build_category(c):
             + (f'<div class="pd-sec"><h2>{ic("care")}相關服務</h2><p><a class="link" href="/services/{svc["slug"]}.html">{e(svc["name"])} {ic("arrow")}</a></p></div>' if svc else '')
             + '</aside>')
     # 頁首右側 4:3 代表圖：與首頁分類卡同一張（site.json categories[].image，spec §5.2）；沒有圖就維持單欄
-    hero_img = f'<div class="cat-hero-img">{img_html(c["image"], c["name"] + " 代表商品", lazy=False)}</div>' if c.get('image') else ''
+    hero_img = f'<div class="cat-hero-img">{img_html(c["image"], c["name"] + " 代表商品", lazy=False, priority=True)}</div>' if c.get('image') else ''
     # 全戶軟水分類頁：標題區下方情境橫幅
     cat_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-softener-v1.webp", "全戶軟水生活情境示意")}</div></section>'
                   if c['key'] == 'softener' else '')
@@ -1065,11 +1067,13 @@ def build_static():
     page('/contact.html', '聯絡我們', f'聯絡{SITE["name"]}：加 LINE 預約淨水設備與清洗服務的現場實地勘查。', body, crumbs=[(None, '聯絡我們')])
 
     body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">互動選購</span><h1>3 步驟找出適合你家的淨水方案</h1><p>回答三個問題，立即看到建議組合，結果可以直接傳到 LINE。</p></div></section>
-<section class="sec sec-tight"><div class="wrap narrow">{QUIZ}</div></section>'''
+<section class="sec sec-tight"><div class="wrap narrow">{QUIZ}</div></section>
+{cta_band('想直接跟師傅討論？', '測驗結果僅供參考。加 LINE 傳需求、預約現場實地勘查，師傅到府確認後再給你合適的方案與報價。', finder=False)}'''
     page('/finder.html', '3 步驟找出適合你家的淨水方案', '回答住宅型態、用水需求與預算三個問題，找出適合的淨水、軟水或清洗方案。', body, crumbs=[(None, '3 步驟找方案')])
 
     body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">404</span><h1>找不到這個頁面</h1><p>頁面可能已移動或更新。</p>
-<div class="hero-cta"><a class="btn btn-primary" href="/">回到首頁</a><a class="btn btn-ghost" href="/products/">看品牌商品</a></div></div></section>'''
+<div class="hero-cta"><a class="btn btn-primary" href="/">回到首頁</a><a class="btn btn-ghost" href="/products/">看品牌商品</a></div></div></section>
+{cta_band('找不到想看的內容？', '加 LINE 告訴我們你想找的設備或服務，或預約現場實地勘查，師傅到府確認後再給你合適的方案與報價。')}'''
     page('/404.html', '找不到頁面', '您要找的頁面不存在或已移除，請回到首頁或瀏覽品牌商品、服務項目。', body, noindex=True)
 
 def build_meta():

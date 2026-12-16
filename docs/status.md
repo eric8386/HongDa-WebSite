@@ -18,6 +18,8 @@
 - .codex-attachments 已檢查無敏感資料，維持歷史
 - 移除 footer 小 QR 只留 CTA 大 QR；首頁快速入口六卡統一三列、說明完整顯示不截斷、標題與連結基線對齊（≤360px 單欄）
 - OG 分享圖 og-image-v1.jpg（1200×630，logo 實圖＋hero 情境合成，Codex 製作）換上全站預設 og:image（商品頁保留商品圖），補 og:image 寬高/alt，文章 JSON-LD image 加封面；六服務頁主圖加 fetchpriority=high
+- 商品詳情主圖（78 頁）與分類代表圖（6 頁）加 fetchpriority=high；finder／404 頁補深藍 CTA 區（大 QR，手機隱藏 QR；finder 不連回自己）；測驗結果標題 h3→h2
+- 上線前全站檢查 tools/check_site.py（唯讀）：126 頁 11 PASS／1 WARN／0 FAIL（H1 唯一、標題不跳級、alt/寬高、內部連結、no-cache、noindex、canonical、sitemap 125 筆與 main 一致、JSON-LD 248 段）；WARN 為 123 張 lazy 商品介紹長圖 >200KB（8 張 >1MiB，Codex 評估強制壓縮傷文字清晰度，列已知問題，後續優先處理最大 8 張）
 
 ## 待決定／待提供
 - 信任區／關於頁真實照片（等朱世文提供）

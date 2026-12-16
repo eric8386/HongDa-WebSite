@@ -161,7 +161,7 @@
       var msg = '您好，我用網站 3 步驟測驗：' + sum + '。想請你們幫我評估適合的方案。';
       var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
       result.innerHTML =
-        '<h3>建議你可以先看這些方案</h3><p class="q-sum">' + esc(sum) + '</p><ul class="q-recs">' +
+        '<h2>建議你可以先看這些方案</h2><p class="q-sum">' + esc(sum) + '</p><ul class="q-recs">' +
         recs.map(function (r) {
           return '<li><a href="' + r.h + '"><span><b>' + esc(r.t) + '</b><small>' + esc(r.d) + '</small></span>' +
             '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>';

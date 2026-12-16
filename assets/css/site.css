@@ -304,7 +304,7 @@ button{font:inherit;cursor:pointer}
 .q-opts input:focus-visible+span{outline:3px solid var(--aqua);outline-offset:2px}
 .q-nav{display:flex;align-items:center;gap:12px;margin-top:18px;min-height:44px}
 .q-hint{font-size:13px;color:var(--muted)}
-.q-result h3{font-size:22px;font-weight:900}
+.q-result h2{font-size:22px;font-weight:900}
 .q-result .q-sum{color:var(--muted);font-size:14px;margin:6px 0 16px}
 .q-recs{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
 .q-recs a{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-radius:14px;padding:14px 18px;transition:all .15s}
