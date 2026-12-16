@@ -630,6 +630,10 @@ def build_home():
     <div class="ba-item"><span class="ba-tag">清洗中</span>{img_html('assets/img/reservoir-cleaning-during-v1.webp', '蓄水池清洗施工實景')}</div>
     <div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html('assets/img/reservoir-cleaning-after-v1.webp', '蓄水池清洗後實景')}</div>
   </div><figcaption>蓄水池清洗實景：壁面刷洗中與清洗完成後。</figcaption></figure>
+  <figure class="ba trust-ba is-portrait"><div class="ba-grid">
+    <div class="ba-item"><span class="ba-tag">軟水安裝</span>{img_html('assets/img/softener-install-v1.webp', '全戶軟水安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶設備</span>{img_html('assets/img/whole-house-frp-install-v1.webp', '全戶過濾設備安裝實景')}</div>
+  </div><figcaption>全戶軟水與全戶過濾設備安裝實景。</figcaption></figure>
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
 {trust}
@@ -1199,6 +1203,10 @@ def build_static():
     <ul><li>官方售價含標準安裝；清洗服務與現場加項依現場狀況透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
   </div>
   <div class="hl-box"><h2 class="h-sm">銷售品牌</h2><ul class="brand-list">{brands}</ul></div>
+</div></section>
+<section class="sec sec-tight"><div class="wrap narrow">
+  <div class="sec-head">{eyebrow("專業訓練", "TRAINING")}<h2>持續進修，把工法做確實</h2></div>
+  <figure class="ba cert-photo"><div class="ba-item">{img_html('assets/img/training-certificate-v1.webp', '水管清洗訓練結業合照')}</div><figcaption>水管清洗訓練結業。</figcaption></figure>
 </div></section>
 <section class="sec sec-dark"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">服務流程</span><h2>從諮詢到完工，每一步都清楚</h2></div>
