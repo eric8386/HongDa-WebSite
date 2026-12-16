@@ -836,7 +836,7 @@ def build_category(c):
         'ro': ('assets/img/banner-cat-ro-v1.webp', '廚下直輸 RO 與檯面龍頭情境示意'),
         'combo': ('assets/img/banner-cat-combo-v1.webp', '淨熱一體機龍頭出熱水情境示意'),
         'whole': ('assets/img/banner-cat-whole-v3.webp', '總進水端全戶過濾與軟水設備安裝實景', False),
-        'softener': ('assets/img/banner-softener-v1.webp', '全戶軟水生活情境示意'),
+        'softener': ('assets/img/banner-cat-softener-v2.webp', '全戶軟水機安裝實景，管路整齊配管', False),
         'drink': ('assets/img/banner-cat-drink-v1.webp', '廚下加熱器龍頭與飲水情境示意'),
         'filter': ('assets/img/banner-cat-filter-v1.webp', '更換淨水器濾心情境示意'),
     }
