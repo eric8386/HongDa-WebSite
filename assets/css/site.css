@@ -2,6 +2,8 @@
 :root{
   --ink:#0c1f3d;--ink-2:#34496a;--muted:#5d6f8a;--bg:#fff;--soft:#f2f6fc;--soft-2:#e4eefb;--deep:#071a3a;--deep-2:#0b2c66;
   --brand:#0a4fb4;--brand-2:#1e8ae6;--aqua:#6cc6ff;--accent:#d9a441;--line:#06c755;--line-d:#05a948;
+  /* LINE 按鈕底色：#06c755 配白字只有 2.2:1，改用加深的 LINE 綠，白字對比 4.63:1（hover 6.41:1），符合 WCAG AA */
+  --line-btn:#00873d;--line-btn-d:#006e32;
   --border:#dbe4f1;--radius:18px;--radius-sm:12px;--shadow:0 18px 50px -24px rgba(12,31,61,.35);--shadow-sm:0 6px 18px -10px rgba(12,31,61,.28);
   --wrap:1200px;--font:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
 
@@ -62,9 +64,9 @@ button{font:inherit;cursor:pointer}
 .btn-sm{padding:8px 16px;font-size:14px;min-height:36px}
 .btn-lg{padding:15px 28px;font-size:16px;min-height:52px}
 /* 主要 CTA：LINE 綠是全站唯一最醒目的按鈕（文字至少 16px 粗體；頁首小按鈕 15px） */
-.btn-line{background:var(--line);color:#fff;font-size:16px;font-weight:700;box-shadow:0 10px 24px -10px rgba(6,199,85,.85)}
+.btn-line{background:var(--line-btn);color:#fff;font-size:16px;font-weight:700;box-shadow:0 10px 24px -10px rgba(0,135,61,.8)}
 .btn-line.btn-sm{font-size:15px}
-.btn-line:hover{background:var(--line-d);box-shadow:0 14px 28px -12px rgba(6,199,85,.9)}
+.btn-line:hover{background:var(--line-btn-d);box-shadow:0 14px 28px -12px rgba(0,135,61,.85)}
 /* 次要：海軍藍，不再用亮藍，避免和 LINE 搶焦點 */
 .btn-primary{background:var(--navy);color:#fff;box-shadow:none}
 .btn-primary:hover{background:var(--navy-hover)}
@@ -255,7 +257,10 @@ button{font:inherit;cursor:pointer}
 /* 服務卡有 image 時：上方 3:2 圖（spec §4.4；沒圖時維持圖示卡） */
 .s-card.has-img{padding:0 0 24px;overflow:hidden}
 .s-card.has-img>:not(.s-media){margin-inline:24px}
-.s-media{display:block;aspect-ratio:4/3;background:var(--bg-soft);margin-bottom:6px}
+.s-media{position:relative;display:block;aspect-ratio:4/3;background:var(--bg-soft);margin-bottom:6px}
+/* AI 情境圖角標「情境示意」（build.py ai_tag）：只用在服務主圖／卡片圖，真實施工照片不加 */
+.ai-tag{position:absolute;right:10px;bottom:10px;z-index:1;font-size:12px;font-weight:700;line-height:1;letter-spacing:.04em;padding:5px 9px;border-radius:var(--radius-pill);background:rgba(12,31,61,.72);color:#fff;pointer-events:none}
+.s-card.has-img .s-media .ai-tag{bottom:auto;top:10px}
 .s-media img{width:100%;height:100%;object-fit:cover}
 .s-card.has-img .s-ic{margin-top:-38px;position:relative;background:#fff;box-shadow:var(--shadow-sm)}
 /* 首頁服務卡佔位（情境圖上線前）：淺藍漸層＋淡色大圖示，純裝飾 */
@@ -385,7 +390,15 @@ button{font:inherit;cursor:pointer}
 .about-photo img{width:100%;height:100%;object-fit:cover}
 .about-main{padding-top:8px}
 .about-main .hl-box{background:#fff;border:1px solid #e6e1d6}
+.about-main .brand-list{margin-bottom:0}
 .about-main .brand-list li{background:var(--bg-warm);border-color:#e6e1d6}
+/* 關於我們兩欄：左欄標題起點與右側框內標題對齊（框內 padding 28px），欄距加大 */
+.about-main .prose{margin-top:0;padding-top:28px}
+.about-main .prose h2:first-child{margin-top:0}
+.about-main .prose h2{font-size:22px}
+.about-main .hl-box .h-sm{font-size:22px;line-height:1.3}
+@media (min-width:961px){.about-main .two-col{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px}}
+@media (max-width:960px){.about-main .prose{padding-top:0}}
 .page-hero p{color:var(--ink-2);margin-top:12px;max-width:680px;font-size:17px}
 
 /* catalog filters */
@@ -445,8 +458,9 @@ button{font:inherit;cursor:pointer}
 .svc-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
 .svc-hero h1{font-size:var(--fs-h1);font-weight:900;line-height:1.25}
 /* 服務頁首屏右側 4:3 情境示意圖（spec §5.5）；還沒有圖時為純裝飾佔位 */
-.svc-media{aspect-ratio:4/3;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-soft);box-shadow:var(--shadow-lg)}
+.svc-media{position:relative;aspect-ratio:4/3;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-soft);box-shadow:var(--shadow-lg)}
 .svc-media img{width:100%;height:100%;object-fit:cover}
+.svc-media .ai-tag{right:14px;bottom:14px}
 .svc-media.is-ph{display:grid;place-items:center;box-shadow:none;border:1px solid var(--border);background:radial-gradient(420px 260px at 80% 10%,rgba(108,198,255,.35),transparent 70%),linear-gradient(150deg,var(--bg-soft),var(--bg-soft-2));color:rgba(10,79,180,.22)}
 .svc-media.is-ph .ic.huge{width:120px;height:120px}
 /* 施工前後對比（services.json beforeAfter） */
@@ -507,7 +521,9 @@ button{font:inherit;cursor:pointer}
 .art-media{display:block;aspect-ratio:16/9;background:var(--bg-soft);margin-bottom:6px}
 .art-media img{width:100%;height:100%;object-fit:cover}
 .art-tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--water-ink);background:var(--bg-soft-2);border-radius:var(--radius-pill);padding:3px 10px}
-.art-card h2{font-size:var(--fs-h3);font-weight:900;line-height:1.4}
+.art-card h3{font-size:var(--fs-h3);font-weight:900;line-height:1.4}
+/* 知識頁分類錨點、濾心專區類型錨點：跳轉時不被 72px 黏性頁首遮住 */
+section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
 .art-card p{color:var(--muted);font-size:var(--fs-small);flex:1}
 .art-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--soft-2)}
 .art-card .date{font-size:var(--fs-caption);color:var(--muted);font-variant-numeric:tabular-nums}
@@ -560,7 +576,11 @@ button{font:inherit;cursor:pointer}
 
 /* responsive */
 @media (min-width:1101px){.logo{flex-shrink:0}.logo small{white-space:nowrap}}
-@media (max-width:1280px){.header-tel span{display:none}.main-nav a{padding:8px 8px;font-size:14px}}
+@media (max-width:1280px){.header-tel span{display:none}.main-nav a{padding:8px 8px;font-size:14px}
+  /* 只剩圖示時：點按區至少 44×44（aria-label 由 build.py 輸出） */
+  .header-tel{justify-content:center;min-width:44px;min-height:44px;padding:0;border-radius:10px}
+  .header-tel .ic{width:20px;height:20px}
+  .header-tel:hover{background:var(--soft)}}
 @media (max-width:1100px){
   .cats{grid-template-columns:repeat(3,1fr)}
   .process{grid-template-columns:repeat(3,1fr)}
@@ -573,7 +593,9 @@ button{font:inherit;cursor:pointer}
 }
 @media (max-width:1100px){
   .nav-toggle{display:inline-flex}
-  .main-nav{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--border);padding:8px 20px 16px;box-shadow:var(--shadow)}
+  .main-nav{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--border);padding:8px 20px 16px;box-shadow:var(--shadow);
+    /* 選單過長時可捲動，不超出視窗 */
+    max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .main-nav.open{display:flex}
   .main-nav a{padding:14px 8px;font-size:16px;border-bottom:1px solid var(--soft-2);border-radius:0}
   .header-actions{margin-left:auto}
@@ -616,10 +638,13 @@ button{font:inherit;cursor:pointer}
   .process-cta{margin-top:36px}
 }
 @media (max-width:640px){
-  body{font-size:15.5px;padding-bottom:64px}
+  body{font-size:15.5px}
+  /* 底部固定列高 60px＋iPhone 安全區：留白放在頁尾內（深色底延伸到固定列下方），不壓到頁尾內容 */
+  .site-footer{padding-bottom:calc(60px + env(safe-area-inset-bottom, 0px))}
   .wrap{width:calc(100% - 32px)}
   .header-inner{height:72px;gap:12px;padding-top:12px}
-  .main-nav{top:72px}
+  /* 手機選單：扣掉頁首與底部固定列，末項上方留白，不被固定列遮住 */
+  .main-nav{top:72px;max-height:calc(100vh - 72px - 60px);max-height:calc(100dvh - 72px - 60px - env(safe-area-inset-bottom, 0px));padding-bottom:24px}
   .site-version{font-size:9px}
   .header-actions .btn-line{display:none}
   .logo b{font-size:17px}
@@ -701,15 +726,29 @@ button{font:inherit;cursor:pointer}
   .cta-tel,.cta-finder{justify-content:center}
   .remind{padding:24px}
   .mobile-bar{display:grid;grid-template-columns:1.3fr 1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:55;background:#fff;border-top:1px solid var(--border);box-shadow:0 -8px 24px -16px rgba(12,31,61,.4);padding-bottom:env(safe-area-inset-bottom)}
-  .mobile-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:12px;font-weight:700;color:var(--ink-2)}
+  .mobile-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:12.5px;font-weight:700;color:var(--ink)}
   .mobile-bar .ic{width:22px;height:22px;color:var(--brand)}
-  .mobile-bar .mb-line{background:var(--line);color:#fff}
+  .mobile-bar .mb-line{background:var(--line-btn);color:#fff;font-size:13px}
   .mobile-bar .mb-line .ic{color:#fff}
 }
 /* 快速入口 ≤360px：改單欄，卡片維持橫式，說明完整顯示 */
 @media (max-width:360px){
   .hero-entry{grid-template-columns:1fr}
   .he-txt small{min-height:0;overflow:visible;display:block;-webkit-line-clamp:unset}
+}
+/* 用水路徑五圖示 ≤400px（含 320px）：欄寬可縮、圖示縮小、標籤可換行，總寬不超出版心 */
+@media (max-width:400px){
+  .flow{padding:14px 10px}
+  .flow-track{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  .flow-track::before{top:22px}
+  .flow-node{min-width:0;gap:6px}
+  .fn-ic{width:44px;height:44px}
+  .fn-ic .ic{width:20px;height:20px}
+  .flow-node.on .fn-ic{box-shadow:0 0 0 3px rgba(30,138,230,.16)}
+  .flow-node b{font-size:11.5px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+  .hv-chain{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  .hv-chain li{min-width:0}
+  .hv-chain b{font-size:11px;overflow-wrap:anywhere}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:hover,.p-card:hover,.s-card:hover,.cat-card:hover,.art-card:hover,.br-card:hover,.pain:hover,.he:hover,.trust-brands .brand-links a:hover{transform:none}}
 

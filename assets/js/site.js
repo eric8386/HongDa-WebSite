@@ -49,6 +49,8 @@
     var btns = root.querySelectorAll('.fchip[data-f], .ctab[data-f]');
     var sel = root.querySelector('select[data-f]');
     var info = root.querySelector('.cat-info');
+    var subs = [].slice.call(root.querySelectorAll('.sub-sec'));
+    var jumps = subs.length ? [].slice.call(document.querySelectorAll('.sub-jump a[href^="#sub-"]')) : [];
     var arrow = ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function n(cat, brand) {
       return cards.filter(function (c) { return (!cat || c.dataset.cat === cat) && (!brand || c.dataset.brand === brand); }).length;
@@ -87,6 +89,17 @@
         lc.hidden = !cb; if (cb) { lc.href = cb.dataset.url; lc.innerHTML = '看分類介紹與安裝條件' + arrow; }
         lb.hidden = !bo; if (bo) { lb.href = bo.dataset.url; lb.innerHTML = '看品牌介紹' + arrow; }
       }
+      /* 分類頁分組（全戶淨水：前置過濾／全戶濾淨）：同步數量，沒有商品的分組整段隱藏 */
+      subs.forEach(function (sec) {
+        var k = sec.querySelectorAll('.p-card:not([hidden])').length;
+        sec.hidden = k === 0;
+        var sm = sec.querySelector('[data-sub-count]');
+        if (sm) sm.textContent = k + ' ' + (sm.getAttribute('data-unit') || '款');
+      });
+      jumps.forEach(function (a) {
+        var t = root.ownerDocument.getElementById(a.getAttribute('href').slice(1));
+        a.hidden = !!(t && t.hidden);
+      });
       count.textContent = '共 ' + shown + ' 項產品';
       empty.hidden = shown > 0;
       var q = new URLSearchParams();

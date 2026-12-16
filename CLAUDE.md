@@ -23,6 +23,7 @@
 - `make_thumbs.py` 和 `make_mobile.py` 都用 macOS 的 `sips`，只能在 Mac 上執行。
 - 手機用介紹圖：`assets/catalog/m/detail/`（寬 828px），由 `python3 tools/make_mobile.py` 產生；新增或更換介紹圖後要先執行它，build 才會加上 srcset。
 - 商品詳情圖：`assets/catalog/detail/<商品 id>/01.jpg…`，build 會自動做成圖庫。
+- 每頁專屬分享圖：`python3 tools/make_og.py`（需要 Pillow）會把服務主圖、文章封面轉成 `assets/img/og-svc-<slug>-v1.jpg`、`og-cover-<slug>-v1.jpg`（寬 1200）；更換服務圖或封面後要先執行，build 偵測到檔案才會使用，沒有就用預設 OG 圖。
 
 ## 每次修改的固定流程
 1. 改 `data/` 或 `tools/build.py`（或 css/js）。
