@@ -552,7 +552,7 @@ def build_home():
     ]
     why_html = ''.join(f'<div class="why">{ic(i)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in why)
     # 信任區塊左欄照片：只用真實照片（site.json aboutImage），沒有就不放圖（spec §4.9、§7.1）
-    about_img = f'<div class="trust-photo">{img_html(SITE["aboutImage"], SITE["name"])}</div>' if SITE.get('aboutImage') else ''
+    about_img = ''  # 信任區改放下方蓄水池清洗實拍組，aboutImage 只用於關於頁，避免同圖重複
     brand_names = ''.join(f'<a href="/brands/{b["slug"]}.html">{e(b["name"])}</a>' for b in SITE['brands'] if brand_items(b))
     finder_steps = ''.join(f'<li><span>{ic(i)}</span>{t}</li>' for i, t in (('house', '住宅型態'), ('drop', '最在意'), ('tag', '預算')))
     proc_html = process_items()
@@ -625,6 +625,21 @@ def build_home():
       <a class="link" href="/about.html">認識我們 {ic("arrow")}</a>
     </div>
     <div class="whys">{why_html}</div>
+  </div>
+<div class="wall-head"><h3>施工實績牆</h3><p>鴻達實際安裝與清洗成品，管路整齊、完工如圖。</p></div>
+  <div class="wall">
+    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-ro-tank-v1.webp', '廚下淨水安裝實景，RO 主機、儲水桶、加熱器與檯面雙龍頭完整入鏡')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-clack-black-v1.webp', '黑色全戶軟水機安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-white-bigblue-v1.webp', '白色全戶軟水機與藍色大胖全戶過濾安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨熱</span>{img_html('assets/img/wall-aq928-v1.webp', '廚下淨熱一體機安裝實景，主機與龍頭完整入鏡')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-brita-rewatt-v1.webp', '廚下淨水雙機安裝實景，主機與檯面龍頭完整入鏡')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-ro-v1.webp', '廚下淨水設備安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">不鏽鋼全戶</span>{img_html('assets/img/wall-stainless-roof-v1.webp', '不鏽鋼全戶過濾安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">加壓供水</span>{img_html('assets/img/wall-booster-pump-v1.webp', '加壓馬達與供水設備安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-yard-v1.webp', '全戶軟水安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶過濾</span>{img_html('assets/img/wall-bigblue-sunset-v1.webp', '屋頂大胖全戶過濾與加壓馬達安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">前置過濾</span>{img_html('assets/img/wall-prefilter-gauge-v1.webp', '黑色前置過濾器、壓力表與配管安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-brick-v1.webp', '全戶軟水機安裝實景')}</div>
   </div>
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
@@ -1185,7 +1200,7 @@ def build_knowledge():
 def build_static():
     brands = ''.join(f'<li>{e(b["name"])}</li>' for b in SITE['brands'])
     # 關於我們（spec §5.6）：暖色底；頁首右側照片只用真實照片（site.json aboutImage），沒有就不放圖
-    about_img = f'<div class="about-photo">{img_html(SITE["aboutImage"], SITE["name"], lazy=False)}</div>' if SITE.get('aboutImage') else ''
+    about_img = f'<div class="about-photo">{img_html(SITE["aboutImage"], "蓄水池清洗施工實景", lazy=False)}</div>' if SITE.get('aboutImage') else ''
     body = f'''<section class="page-hero page-hero-warm{" has-photo" if about_img else ""}"><div class="wrap"><div><span class="eyebrow">關於我們</span><h1>{e(SITE["name"])}</h1><p class="slogan-lg">{e(SITE.get("slogan",""))}・{e(SITE.get("tagline",""))}</p><p>{e(SITE["description"])}</p></div>{about_img}</div></section>
 <section class="sec sec-tight sec-warm about-main"><div class="wrap two-col">
   <div class="prose"><h2>我們做什麼</h2>
@@ -1195,6 +1210,17 @@ def build_static():
     <ul><li>官方售價含標準安裝；清洗服務與現場加項依現場狀況透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
   </div>
   <div class="hl-box"><h2 class="h-sm">銷售品牌</h2><ul class="brand-list">{brands}</ul></div>
+</div></section>
+<section class="sec sec-tight"><div class="wrap narrow">
+  <div class="sec-head">{eyebrow("專業訓練", "TRAINING")}<h2>持續進修，把工法做確實</h2></div>
+  <figure class="ba cert-photo"><div class="ba-item">{img_html('assets/img/training-certificate-v1.webp', '水管清洗訓練結業合照')}</div><figcaption>水管清洗訓練結業。</figcaption></figure>
+</div></section>
+<section class="sec sec-tight sec-warm"><div class="wrap narrow">
+  <div class="sec-head">{eyebrow("工具與備料", "TOOLS")}<h2>工具整齊收納，現場施工不缺料</h2></div>
+  <figure class="ba"><div class="ba-grid">
+    <div class="ba-item"><span class="ba-tag">管件備料</span>{img_html('assets/img/fittings-storage-v1.webp', '不鏽鋼管件分類收納實景')}</div>
+    <div class="ba-item"><span class="ba-tag">工作車</span>{img_html('assets/img/work-van-tools-v1.webp', '工作車內工具箱整齊排列實景')}</div>
+  </div><figcaption>管件分類備料、工作車工具整齊收納，現場施工不缺料。</figcaption></figure>
 </div></section>
 <section class="sec sec-dark"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">服務流程</span><h2>從諮詢到完工，每一步都清楚</h2></div>

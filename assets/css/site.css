@@ -498,12 +498,17 @@ button{font:inherit;cursor:pointer}
 .svc-media.is-ph .ic.huge{width:120px;height:120px}
 /* 施工前後對比（services.json beforeAfter） */
 .ba{margin:0}
+.trust-ba{margin:36px 0 8px}
 .ba-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
 .ba-item{position:relative;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;background:var(--bg-soft);border:1px solid var(--border)}
 .ba-item img{width:100%;height:100%;object-fit:cover;display:block}
 .ba-tag{position:absolute;top:var(--sp-3);left:var(--sp-3);z-index:1;font-size:var(--fs-caption);font-weight:700;line-height:1;padding:6px 12px;border-radius:var(--radius-pill);background:rgba(12,31,61,.78);color:#fff}
 .ba-tag.is-after{background:var(--brand)}
 .ba figcaption{margin-top:var(--sp-3);font-size:var(--fs-caption);color:var(--muted);text-align:center}
+.trust-ba.is-portrait .ba-item{aspect-ratio:3/4}
+.trust-ba.is-wide .ba-grid{grid-template-columns:minmax(0,1fr)}
+.trust-ba.is-wide .ba-item{aspect-ratio:1440/942}
+.cert-photo{max-width:720px;margin:0 auto}
 @media (max-width:640px){.ba-grid{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}}
 /* 實際施工照片相簿（services.json photos） */
 .svc-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
@@ -981,3 +986,11 @@ section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
 .guide-points li{display:flex;gap:8px;line-height:1.6;color:var(--ink-2);font-size:15px}
 .guide-points .ic{flex:none;width:18px;height:18px;margin-top:3px;color:var(--brand)}
 @media (max-width:860px){.guide-card{grid-template-columns:1fr;padding:24px}}
+/* 施工實績牆：統一小格整齊格線 */
+.wall-head{margin:40px 0 14px;text-align:center}
+.wall-head h3{margin:0 0 6px}
+.wall-head p{margin:0;color:var(--muted);font-size:var(--fs-caption)}
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wall .ba-item{aspect-ratio:4/3;border-radius:10px}
+.wall .ba-tag{top:8px;left:8px;padding:4px 9px;font-size:11px}
+@media (max-width:640px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
