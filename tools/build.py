@@ -58,6 +58,17 @@ def price_html(p, big=False):
         return f'<span class="price"><em>建議售價</em> NT${p["price"]:,}{note}</span>'
     return '<span class="price ask"><em>建議售價</em> 請洽 LINE</span>'
 
+def install_note(p):
+    """商品頁價格框下方的安裝說明（使用者決定）：設備建議售價／報價含標準安裝，現場加項另行報價；濾心只標本身價格。"""
+    if p.get('cat') == 'filter':
+        if p.get('price'):
+            return '此為濾心本身的建議售價；需要到府更換，可加 LINE 諮詢。'
+        return '價格請洽詢；需要到府更換，可加 LINE 諮詢。'
+    extra = '現場管路或施工條件特殊、需要加項時，會在現場實地勘查後先說明並另行報價，確認後才施工。'
+    if p.get('price'):
+        return '建議售價含標準安裝；' + extra
+    return '報價含標準安裝；' + extra
+
 # ---------- icons ----------
 ICONS = {
  'drop': '<path d="M12 2.7c3.6 4.3 6.5 8 6.5 11.3a6.5 6.5 0 0 1-13 0c0-3.3 2.9-7 6.5-11.3z"/>',
@@ -373,7 +384,7 @@ QUIZ = '''<div class="quiz" data-quiz>
         <label><input type="radio" name="budget" value="high"><span><b>6 萬以上</b></span></label>
         <label><input type="radio" name="budget" value="unsure"><span><b>還不確定</b></span></label>
       </div></fieldset>
-    <div class="q-nav"><button type="button" class="btn btn-ghost" data-prev hidden>上一步</button><span class="q-hint">點選答案即可進入下一步</span></div>
+    <div class="q-nav"><button type="button" class="btn btn-ghost" data-prev hidden>上一步</button><button type="button" class="btn btn-primary" data-next hidden>下一步</button><span class="q-hint">點選答案即可進入下一步</span></div>
   </form>
   <div class="q-result" hidden aria-live="polite"></div>
 </div>'''
@@ -455,7 +466,7 @@ def build_home():
     ]
     pains_html = ''.join(f'<a class="pain" href="{h}">{ic(i)}<div><h3>{e(t)}</h3><p>{e(d)}</p></div>{ic("arrow", "ic go")}</a>' for i, t, d, h in pains)
     why = [
-        ('tag', '建議售價公開', '產品頁直接標示建議售價或詢價方式，安裝與清洗依現場透明報價。'),
+        ('tag', '建議售價公開', '設備建議售價含標準安裝；清洗服務與現場加項依現場狀況透明報價，確認後才施工。'),
         ('list', '多品牌比較', '、'.join(b['name'].split(' ')[0] for b in SITE['brands']) + '，依需求挑選，不綁單一品牌。'),
         ('check', '施工流程公開', '每項服務都列出完整步驟，施工前先說清楚做什麼、要多久。'),
         ('care', '到期主動提醒', '濾心更換、水塔清洗時間到了，用 LINE 提醒你，不用自己記。'),
@@ -525,7 +536,7 @@ def build_home():
 </div></section>
 
 <section class="sec sec-finder" id="finder"><div class="wrap finder-wrap">
-  <div class="finder-copy">{eyebrow("互動選購", "FINDER")}<h2>3 步驟，找出適合你家的淨水方案</h2><p>回答三個問題，立即看到建議組合；結果可以直接傳到 LINE，讓我們幫你進一步評估。</p>
+  <div class="finder-copy">{eyebrow("互動選購", "FINDER")}<h2>3 步驟，找出適合你家的淨水方案</h2><p>回答三個問題，立即看到建議組合；想進一步評估，加入 LINE 好友告訴我們測驗需求，我們幫你預約諮詢。</p>
     <ol class="finder-steps">{finder_steps}</ol></div>
   {QUIZ}
 </div></section>
@@ -651,7 +662,7 @@ def build_product(p):
     <h1>{e(p["name"])}</h1>
     <p class="pd-model">型號 {e(p["model"])}</p>
     <p class="pd-sum">{e(p["summary"])}</p>
-    <div class="pd-price{"" if p.get("price") else " is-ask"}">{price_html(p, big=True)}<p>安裝費用依現場管路與施工條件而定，可加 LINE 預約現場實地勘查後報價。</p></div>
+    <div class="pd-price{"" if p.get("price") else " is-ask"}">{price_html(p, big=True)}<p>{e(install_note(p))}</p></div>
     <div class="pd-cta"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{e(line_txt)}">{ic("line")}<span>LINE 詢價／預約安裝</span></a>
     {f'<a class="btn btn-ghost btn-lg" href="/services/{svc["slug"]}.html">看安裝服務流程</a>' if svc else ''}</div>
     <ul class="pd-points">{points}</ul>
@@ -884,7 +895,7 @@ def build_filters():
     body = (f'<section class="page-hero"><div class="wrap">'
             f'<span class="eyebrow">濾心專區</span><h1>依機型找濾心，定期更換</h1>'
             f'<p>先找到你家的機型，就能看到對應的濾心型號、建議更換週期與建議售價。不確定自己的機型？拍下機身型號標籤傳 LINE，我們幫你確認。</p>'
-            f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{ask}">{ic("line")}<span>傳機身照片確認濾心</span></a>'
+            f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{ask}">{ic("line")}<span>LINE 預約諮詢</span></a>'
             f'<a class="btn btn-ghost" href="/services/maintenance.html">到府換濾心服務</a></div>'
             f'<div class="frow fm-jump" aria-label="依類型跳到">{jumps}</div></div></section>'
             f'{secs}'
@@ -893,7 +904,7 @@ def build_filters():
             f'<div class="p-grid">{"".join(product_card(p) for p in fl)}</div></div></section>'
             f'<section class="sec"><div class="wrap remind"><div>{ic("care", "ic big")}</div>'
             f'<div><h2>濾心到期，LINE 提醒你</h2><p>加入 LINE 並告訴我們機型與安裝日期，濾心快到期時我們會主動提醒，不用自己記。</p></div>'
-            f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{remind}">{ic("line")}<span>登記換濾心提醒</span></a></div></section>')
+            f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{remind}">{ic("line")}<span>LINE 預約諮詢</span></a></div></section>')
     page('/filters/', '濾心專區：依機型查詢淨水器濾心與更換週期',
          '依機型查詢直輸 RO、淨熱一體機、全戶淨水與軟水設備的對應濾心型號、更換週期與建議售價，台南到府換濾心。',
          body, active='/filters/', crumbs=[(None, '濾心專區')])
@@ -1034,7 +1045,7 @@ def build_static():
     <p>{e(SITE["short"])}專注在居家用水的完整解決方案：從水塔、自來水管路的清洗，到全戶淨水、全戶軟水，再到廚房的直輸 RO 與廚下加熱器，以及後續的濾心更換與保養。</p>
     <p>每個家庭的水質、房型與預算都不一樣。我們的做法是先了解你家的狀況，必要時先到府實地勘查，再建議真正需要的設備，避免花冤枉錢。</p>
     <h2>我們的原則</h2>
-    <ul><li>產品標示建議售價，服務依現場透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
+    <ul><li>設備建議售價含標準安裝；清洗服務與現場加項依現場狀況透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
   </div>
   <div class="hl-box"><h2 class="h-sm">銷售品牌</h2><ul class="brand-list">{brands}</ul></div>
 </div></section>
@@ -1066,7 +1077,7 @@ def build_static():
 </div></section>'''
     page('/contact.html', '聯絡我們', f'聯絡{SITE["name"]}：加 LINE 預約淨水設備與清洗服務的現場實地勘查。', body, crumbs=[(None, '聯絡我們')])
 
-    body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">互動選購</span><h1>3 步驟找出適合你家的淨水方案</h1><p>回答三個問題，立即看到建議組合，結果可以直接傳到 LINE。</p></div></section>
+    body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">互動選購</span><h1>3 步驟找出適合你家的淨水方案</h1><p>回答三個問題，立即看到建議組合；加入 LINE 好友告訴我們測驗需求，即可預約諮詢。</p></div></section>
 <section class="sec sec-tight"><div class="wrap narrow">{QUIZ}</div></section>
 {cta_band('想直接跟師傅討論？', '測驗結果僅供參考。加 LINE 傳需求、預約現場實地勘查，師傅到府確認後再給你合適的方案與報價。', finder=False)}'''
     page('/finder.html', '3 步驟找出適合你家的淨水方案', '回答住宅型態、用水需求與預算三個問題，找出適合的淨水、軟水或清洗方案。', body, crumbs=[(None, '3 步驟找方案')])

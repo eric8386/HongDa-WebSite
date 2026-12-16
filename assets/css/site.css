@@ -313,6 +313,7 @@ button{font:inherit;cursor:pointer}
 .q-recs small{color:var(--muted);font-size:13px}
 .q-recs .ic{color:var(--brand)}
 .q-actions{display:flex;flex-wrap:wrap;gap:10px}
+.q-line-hint{margin:12px 0 0;font-size:14px;color:var(--muted)}
 
 /* why */
 .whys{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
