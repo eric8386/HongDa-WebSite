@@ -8,26 +8,31 @@
 ## 架構：資料 → 產生器 → 靜態 HTML
 - `data/*.json` 是唯一的內容來源；`tools/build.py`（Python 3，只用標準庫）讀取後輸出全站 HTML。
 - **不要手改產生出來的 HTML**：`index.html`、`about.html`、`contact.html`、`faq.html`、`finder.html`、`404.html`、`sitemap.xml`、`robots.txt`，以及 `products/`、`services/`、`knowledge/`、`filters/`、`brands/` 整個資料夾。build 時這些資料夾會先被整個刪掉再重建，手改的內容會消失。要改版面或文字模板，就改 `tools/build.py`。
-- 手寫、會保留的檔案：`assets/css/site.css`、`assets/js/site.js`、`assets/img/favicon.svg`、圖片。
+- 手寫、會保留的檔案：`assets/css/site.css`、`assets/js/site.js`、圖片。favicon 實際使用 `assets/img/favicon-32.png`（icon）與 `favicon-180.png`（apple-touch-icon）；`favicon.svg` 只是保留檔，頁面沒有引用。
+- build 會先在記憶體產生所有頁面，全部成功後才刪除並重寫輸出資料夾；`bump-version.sh` 用環境變數 `HD_VERSION` 把版本號傳給 build，build 成功後才寫入 `version.json`（失敗時網站檔案與版本號都維持原樣）。
 
 ### data/
-- `site.json`：公司資料、`contact`（電話、地址、`lineId`/`lineUrl`、`hours`）、`brands`（key/name/slug/site/desc）、`categories`（key/name/short/slug/desc/install/seoTitle/seoDesc，可有 `subs`）、`faqs`、`indexable` 開關等。
+- `site.json`：公司資料、`contact`（電話、地址、`addressParts` 結構化資料用的地址拆欄、`lineId`/`lineUrl`、`hours`）、`areas`（只用在結構化資料的 areaServed，不顯示在畫面上）、`cases`/`reviews`/`certifications`（只放真實資料；每筆可以是字串，或 `{title, text, source}`；空的時候首頁不輸出區塊）、`brands`（key/name/slug/site/desc）、`categories`（key/name/short/slug/desc/install/seoTitle/seoDesc，可有 `subs`）、`faqs`、`indexable` 開關等。
 - `products.json`：所有商品，包含濾心。主要欄位：`id`（同時是頁面檔名 `/products/<id>.html`）、`brand`（對應 brands 的 key）、`cat`（`ro`/`combo`/`whole`/`softener`/`drink`/`filter`）、`sub`（例如全戶淨水的 `pre` 前置過濾、`full` 全戶濾淨）、`image`、`summary`、`points`、`specs`、`price`（沒有就顯示「洽詢」）、`priceNote`、`source`/`sourceText`（價格與規格出處）。
   - 機器與濾心互相連結：機器的 `filters` 列出濾心 id，濾心的 `fits` 列出適用機器 id。沒有對應濾心商品時，可以用 `filterInfo`（model/interval）只顯示文字。濾心的 `interval` 是建議更換週期。
 - `services.json`：服務項目（slug、lead、pains、steps、pricing、faqKeys…；可選 `priceHead`/`priceIntro`、頁底行動區塊 `ctaTitle`/`ctaText`、LINE 預填訊息 `lineText`）。
 - `articles.json`：知識文章（slug、title、desc、date、cat、blocks、related，可有 updated、sources），分類固定為 build.py 裡的 `ART_CATS`。blocks 支援 `p`、`h2`、`ul`、`table`（["table", 表頭, 列, 說明]）。
 
 ### 圖片
+- 命名與位置：原始大圖放 `assets/source/`，只留在本機、不進 git（已寫在 `.gitignore`）；處理後網站要用的圖轉成 WebP 放 `assets/img/`，依用途加前綴並帶版本號，例如 `svc-<服務>-v1.webp`、`cat-<分類 slug>-v1.webp`、`cover-<文章 slug>-v1.webp`、`banner-*-v1.webp`、`art-*-v1.webp`、`hero-*-v1.webp`。換圖時改新的版本號（`-v2`），不要覆蓋舊檔。
 - 商品主圖：`assets/catalog/`（官方圖放在 `official/`）。
 - 縮圖：`assets/catalog/thumb/` 底下用相同路徑；有縮圖就用縮圖，沒有就用原圖。縮圖由 `python3 tools/make_thumbs.py` 產生（長邊 640px）；新增或更換主圖後要先執行它，build 不會自動做。
 - `make_thumbs.py` 和 `make_mobile.py` 都用 macOS 的 `sips`，只能在 Mac 上執行。
 - 手機用介紹圖：`assets/catalog/m/detail/`（寬 828px），由 `python3 tools/make_mobile.py` 產生；新增或更換介紹圖後要先執行它，build 才會加上 srcset。
 - 商品詳情圖：`assets/catalog/detail/<商品 id>/01.jpg…`，build 會自動做成圖庫。
-- 每頁專屬分享圖：`python3 tools/make_og.py`（需要 Pillow）會把服務主圖、文章封面轉成 `assets/img/og-svc-<slug>-v1.jpg`、`og-cover-<slug>-v1.jpg`（寬 1200）；更換服務圖或封面後要先執行，build 偵測到檔案才會使用，沒有就用預設 OG 圖。
+- 每頁專屬分享圖：`python3 tools/make_og.py`（需要 Pillow）會把服務主圖、文章封面轉成 `assets/img/og-svc-<slug>-v1.jpg`、`og-cover-<slug>-v1.jpg`（寬 1200）；更換服務圖或封面後要先執行，build 偵測到檔案才會使用，沒有就用預設 OG 圖。目前 6 個服務、14 篇文章的分享圖都已產生；新增服務或文章後要再執行一次把分享圖補齊。
+
+### 檢查工具
+- `python3 tools/check_site.py`（只用標準庫、唯讀）：build 之後跑，健檢全站產生的 HTML，包括 H1 數量、標題跳級、img alt/寬高、fetchpriority、內部連結與錨點、三個 no-cache meta、noindex、canonical/og:url、sitemap 與頁面一致、超過 200KB 的圖片、JSON-LD 能不能解析。有 FAIL 時 exit 1；加 `--limit 0` 會列出全部明細。
 
 ## 每次修改的固定流程
 1. 改 `data/` 或 `tools/build.py`（或 css/js）。
-2. 執行 `./scripts/bump-version.sh`：寫入新版本號到 `version.json`、重新產生全站、`git add -A`。每次更新都必須換新版本號，右上角會顯示版本，舊頁面也會自動重新載入。
+2. 執行 `./scripts/bump-version.sh`：用新版本號重新產生全站，成功後寫入 `version.json`，再 `git add -A`。每次更新都必須換新版本號，右上角會顯示版本，舊頁面也會自動重新載入。
 3. 在瀏覽器預覽檢查（`.claude/launch.json` 的 `site`，網址 http://localhost:8765）。
 4. `git commit` 並 `git push` 到 origin main。用 SSH 帳號 eric8386，**沒有安裝 gh CLI**。
 

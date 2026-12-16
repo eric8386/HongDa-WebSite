@@ -5,7 +5,7 @@
   "en": "HONGDA WATER PURIFICATION",
   "domain": "https://hongda-tw.com",
   "areas": [
-    "台南"
+    "臺南市"
   ],
   "description": "台南安南區在地淨水工程：水管清洗、水塔清洗、太陽能熱水器清洗，以及直輸 RO、全戶淨水、全戶軟水、廚下加熱器規劃安裝與定期保養。",
   "contact": {
@@ -15,6 +15,12 @@
     "lineId": "",
     "lineUrl": "https://line.me/ti/p/v6D3pBKDmQ",
     "address": "台南市安南區海中街164巷1號",
+    "addressParts": {
+      "street": "海中街164巷1號",
+      "locality": "安南區",
+      "region": "臺南市",
+      "country": "TW"
+    },
     "hours": "週一至週六 8:00–18:00，週日公休",
     "openingHours": "Mo-Sa 08:00-18:00"
   },

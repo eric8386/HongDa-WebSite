@@ -16,10 +16,14 @@ SITE = load('site.json')
 PRODUCTS = load('products.json')
 SERVICES = load('services.json')
 ARTICLES = load('articles.json')
-try:
-    V = load('../version.json')['version']
-except Exception:
-    V = 'dev'
+# 版本號：scripts/bump-version.sh 以環境變數 HD_VERSION 傳入（build 成功後才寫入 version.json）；
+# 單獨執行 build.py 時沿用 version.json 現有值。
+V = os.environ.get('HD_VERSION', '').strip()
+if not V:
+    try:
+        V = load('../version.json')['version']
+    except Exception:
+        V = 'dev'
 
 PBY = {p['id']: p for p in PRODUCTS}
 CATS = {c['key']: c for c in SITE['categories']}
@@ -32,7 +36,9 @@ def cat_label(p):
 BRANDS = {b['key']: b for b in SITE['brands']}
 C = SITE['contact']
 DOMAIN = SITE['domain'].rstrip('/')
-OUT_PAGES = []  # for sitemap
+OUT_PAGES = []  # for sitemap：(path, lastmod 或 None)
+OUTPUT = {}     # 相對路徑 → 檔案內容；全部產生成功後才一次寫入磁碟（見 main）
+OUT_DIRS = ('products', 'services', 'knowledge', 'filters', 'brands')
 DEFAULT_OG = 'assets/img/og-image-v1.jpg'
 
 def e(s):
@@ -96,8 +102,7 @@ def ic(name, cls='ic'):
     fill = 'currentColor' if filled else 'none'
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="{fill}" aria-hidden="true">{ICONS[name]}</svg>'
 
-def logo(gid=None):
-    # gid 只為相容既有呼叫保留；PNG 圖形不需要 SVG 漸層 id
+def logo():
     return '<img class="logo-mark" src="/assets/img/logo-mark-v1.png" width="40" height="40" alt="">'
 
 # ---------- layout ----------
@@ -116,7 +121,7 @@ def header(active):
         f'<a href="{h}"{cur if active == h else ""}>{t}</a>' for h, t in NAV)
     return f'''<header class="site-header">
   <div class="wrap header-inner">
-    <a class="logo" href="/" aria-label="{e(SITE["short"])} 首頁">{logo("hdg")}<span><b>{e(SITE["short"])}</b><small>{e(SITE["en"])}</small></span></a>
+    <a class="logo" href="/" aria-label="{e(SITE["short"])} 首頁">{logo()}<span><b>{e(SITE["short"])}</b><small>{e(SITE["en"])}</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="主選單">{links}<a class="nav-finder" href="/finder.html">3 步驟找方案</a></nav>
     <div class="header-actions">
       {f'<a class="header-tel" href="tel:{tel(C["mobile"])}" aria-label="撥打電話 {e(C["mobile"])}">{ic("phone")}<span>{e(C["mobile"])}</span></a>' if C.get('mobile') else ''}
@@ -136,11 +141,16 @@ def footer():
     if C.get('address'): rows.append(f'<li>{ic("pin")}{e(C["address"])}</li>')
     if C.get('hours'): rows.append(f'<li>{ic("list")}{e(C["hours"])}</li>')
     if C.get('taxId'): rows.append(f'<li>{ic("list")}統一編號：{e(C["taxId"])}</li>')
+    # 全站聯絡頁入口（contact.html 原本只有無 LINE 連結時才被連到）；放在聯絡資訊欄末，不新增按鈕、不擠手機列
+    rows.append(f'<li>{ic("arrow")}<a href="/contact.html">聯絡我們・預約實地勘查說明</a></li>')
+    tno = C.get('mobile') or C.get('phone')
+    mb_tel = (f'<a href="tel:{tel(tno)}">{ic("phone")}撥打電話</a>' if tno
+              else f'<a href="/contact.html">{ic("list")}聯絡我們</a>')
     year = datetime.date.today().year
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="logo logo-light" href="/">{logo("hdg-f")}<span><b>{e(SITE["name"])}</b><small>{e(SITE["en"])}</small></span></a>
+      <a class="logo logo-light" href="/">{logo()}<span><b>{e(SITE["name"])}</b><small>{e(SITE["en"])}</small></span></a>
       <p class="slogan">{e(SITE.get("slogan",""))}</p><p>{e(SITE["description"])}</p>
       <a class="btn btn-line" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
     </div>
@@ -154,19 +164,39 @@ def footer():
 <nav class="mobile-bar" aria-label="快速聯絡">
   <a class="mb-line" href="{e(line_href())}" data-line>{ic("line")}LINE 預約諮詢</a>
   <a href="/finder.html">{ic("list")}找方案</a>
-  {f'<a href="tel:{tel(C.get("mobile") or C["phone"])}">{ic("phone")}撥打電話</a>' if (C.get('mobile') or C.get('phone')) else f'<a href="/services/">{ic("care")}服務項目</a>'}
+  {mb_tel}
 </nav>'''
 
 def jsonld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
+BUSINESS_ID = DOMAIN + '/#business'
+BUSINESS_PAGES = ('/', '/contact.html')  # 輸出完整 LocalBusiness 的頁面（同一份資料）
+
+def area_served():
+    return [{"@type": "City", "name": x} for x in SITE.get('areas', [])]
+
+def business_ref():
+    """其他節點（Service.provider、Offer.seller）引用同一個 LocalBusiness。"""
+    return {"@type": "LocalBusiness", "@id": BUSINESS_ID, "name": SITE['name'], "url": DOMAIN + '/'}
+
+def postal_address():
+    """地址拆欄：site.json contact.addressParts（street/locality/region/country）；沒有拆欄資料時整串放 streetAddress。
+    不編郵遞區號：addressParts 有 postalCode 才輸出。"""
+    ap = C.get('addressParts') or {}
+    if not (ap or C.get('address')): return None
+    o = {"@type": "PostalAddress", "streetAddress": ap.get('street') or C.get('address')}
+    for k, f in (('locality', 'addressLocality'), ('region', 'addressRegion'), ('postalCode', 'postalCode')):
+        if ap.get(k): o[f] = ap[k]
+    o['addressCountry'] = ap.get('country') or 'TW'
+    return o
+
 def business_ld():
-    o = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": SITE['name'],
-         "url": DOMAIN + '/', "description": SITE['description'],
-         "areaServed": [{"@type": "City", "name": x} for x in SITE['areas']]}
-    if C.get('mobile') or C.get('phone'): o['telephone'] = C.get('mobile') or C['phone']
-    if C.get('address'):
-        o['address'] = {"@type": "PostalAddress", "streetAddress": C['address'], "addressLocality": "台南市", "addressCountry": "TW"}
+    o = {"@context": "https://schema.org", "@type": "LocalBusiness", "@id": BUSINESS_ID, "name": SITE['name'],
+         "url": DOMAIN + '/', "description": SITE['description'], "areaServed": area_served()}
+    if C.get('mobile') or C.get('phone'): o['telephone'] = C.get('mobile') or C.get('phone')
+    addr = postal_address()
+    if addr: o['address'] = addr
     if SITE.get('slogan'): o['slogan'] = SITE['slogan']
     if C.get('taxId'): o['taxID'] = C['taxId']
     o['logo'] = DOMAIN + '/assets/img/logo.png'; o['image'] = DOMAIN + '/assets/img/logo.png'
@@ -190,13 +220,14 @@ def og_file(name):
     rel = f'assets/img/{name}'
     return rel if os.path.exists(os.path.join(ROOT, rel)) else None
 
-def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None, full_title=False, noindex=False, og_type='website', og_alt=None):
+def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None, full_title=False, noindex=False, og_type='website', og_alt=None, lastmod=None):
+    """lastmod：只有確實知道內容更新日的頁面（知識文章）才傳入；其他頁 sitemap 省略 lastmod，不用 build 日期充數。"""
     t = title if full_title else f'{title}｜{SITE["short"]}・台南淨水工程'
     desc = desc.strip()
     if len(desc) < 60 and not noindex: SHORT_DESC.append((path, len(desc)))
     if not og_image: og_alt = None
     og_image = og_image or DEFAULT_OG
-    lds = [business_ld()] if path == '/' else []
+    lds = [business_ld()] if path in BUSINESS_PAGES else []
     if crumbs: lds.append(crumbs_ld([('/', '首頁')] + crumbs))
     if ld: lds += ld if isinstance(ld, list) else [ld]
     canonical = DOMAIN + path
@@ -250,13 +281,12 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
 </body>
 </html>
 '''
-    out = os.path.join(ROOT, path.lstrip('/'))
-    if path.endswith('/'): out = os.path.join(out, 'index.html')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, 'w', encoding='utf-8') as f:
-        f.write(doc)
+    out = path.lstrip('/')
+    if path.endswith('/'): out += 'index.html'
+    if out in OUTPUT: raise ValueError(f'頁面路徑重複：{path}')
+    OUTPUT[out] = doc
     if path != '/404.html':
-        OUT_PAGES.append(path)
+        OUT_PAGES.append((path, lastmod))
 
 # ---------- components ----------
 _SIZES = {}
@@ -457,6 +487,32 @@ def process_items():
     """服務流程 5 步驟（首頁與關於我們共用，spec §4.7）。"""
     return ''.join(f'<li><span class="no">{i+1:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(PROCESS))
 
+TRUST_GROUPS = [('cases', '施工實績'), ('reviews', '客戶評價'), ('certifications', '證照與認證')]
+
+def trust_item(x):
+    """單筆實績／評價／證照：字串，或 {title|name, text|desc, source?}；沒有任何文字就回傳空字串（不輸出空卡）。"""
+    if isinstance(x, str):
+        t, d, src = '', x.strip(), ''
+    elif isinstance(x, dict):
+        t = str(x.get('title') or x.get('name') or '').strip()
+        d = str(x.get('text') or x.get('desc') or '').strip()
+        src = str(x.get('source') or '').strip()
+    else:
+        return ''
+    if not (t or d): return ''
+    link = f' <a href="{e(src)}" target="_blank" rel="noopener">來源</a>' if src.startswith(('http://', 'https://')) else ''
+    return f'<li>{f"<b>{e(t)}</b>" if t else ""}{f"<p>{e(d)}</p>" if d else ""}{link}</li>'
+
+def trust_section():
+    """首頁實績與評價：只放 site.json 真實提供的 cases/reviews/certifications（不可捏造）。
+    陣列為空、欄位不存在或項目沒有文字時，不輸出該組；三組都沒有內容就整段不輸出（不留空標題）。"""
+    groups = ''
+    for key, label in TRUST_GROUPS:
+        lis = ''.join(trust_item(x) for x in (SITE.get(key) or []))
+        if lis: groups += f'<div class="trust-group"><h3>{label}</h3><ul>{lis}</ul></div>'
+    if not groups: return ''
+    return f'<section class="sec"><div class="wrap"><div class="sec-head">{eyebrow("實績與評價", "REVIEWS")}<h2>實績與客戶回饋</h2></div>{groups}</div></section>'
+
 def build_home():
     feat = [PBY[i] for i in SITE['featured'] if i in PBY]
     def cat_media(c):
@@ -494,11 +550,7 @@ def build_home():
     brand_names = ''.join(f'<a href="/brands/{b["slug"]}.html">{e(b["name"])}</a>' for b in SITE['brands'] if brand_items(b))
     finder_steps = ''.join(f'<li><span>{ic(i)}</span>{t}</li>' for i, t in (('house', '住宅型態'), ('drop', '最在意'), ('tag', '預算')))
     proc_html = process_items()
-    hero_p = PBY.get('brita-mypure-gr-600') or PRODUCTS[0]
-    hero_p2 = PBY.get('everpoll-jh-r3000') or PRODUCTS[1]
-    trust = ''
-    if SITE['cases'] or SITE['reviews'] or SITE['certifications']:
-        trust = f'<section class="sec"><div class="wrap"><div class="sec-head">{eyebrow("實績與評價", "REVIEWS")}<h2>客戶怎麼說</h2></div></div></section>'
+    trust = trust_section()
     body = f'''
 <section class="hero">
   <div class="wrap hero-grid">
@@ -701,8 +753,15 @@ def build_product(p):
     ld = {"@context": "https://schema.org", "@type": "Product", "name": p['name'], "sku": p['model'], "mpn": p['model'],
           "brand": {"@type": "Brand", "name": b['name']}, "description": p['summary'], "category": c['name']}
     if p['image']: ld['image'] = DOMAIN + '/' + p['image']
+    # 有官方建議售價才輸出 offers；無價商品（洽詢）只保留 Product 基本欄位，不編價格／評價。
+    # 價格是原廠建議售價（設備含標準安裝），用 priceSpecification.priceType=ListPrice 標示，description 寫明出處與安裝說明。
     if p.get('price'):
-        ld['offers'] = {"@type": "Offer", "priceCurrency": "TWD", "price": p['price'], "itemCondition": "https://schema.org/NewCondition", "url": DOMAIN + f'/products/{p["id"]}.html'}
+        ld['offers'] = {"@type": "Offer", "price": p['price'], "priceCurrency": "TWD",
+                        "priceSpecification": {"@type": "UnitPriceSpecification", "price": p['price'], "priceCurrency": "TWD",
+                                               "priceType": "https://schema.org/ListPrice"},
+                        "description": f'{p.get("priceNote") or "原廠建議售價"}。{install_note(p)}',
+                        "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
+                        "url": DOMAIN + f'/products/{p["id"]}.html', "seller": business_ref()}
     base_model = p['model'].split('（')[0].split('/')[0].strip()
     ptitle = p['name'] if base_model.upper() in p['name'].upper() else f'{p["name"]}（{p["model"]}）'
     pdesc = f'{p["name"]}：{p["summary"]}'
@@ -863,8 +922,7 @@ def build_service(s):
 {f'<section class="sec"><div class="wrap narrow"><div class="sec-head"><h2>常見問題</h2></div>{faq_html(faqs)}</div></section>' if faqs else ''}
 {cta_band(s.get('ctaTitle') or f'預約{s["name"]}現場實地勘查', s.get('ctaText') or '告訴我們地址區域、房型與需求，我們會安排時間到府勘查並報價。')}'''
     ld = {"@context": "https://schema.org", "@type": "Service", "name": s['title'], "serviceType": s['name'], "description": s['lead'],
-          "provider": {"@type": "LocalBusiness", "name": SITE['name'], "url": DOMAIN + '/'},
-          "areaServed": [{"@type": "City", "name": x} for x in SITE['areas']]}
+          "provider": business_ref(), "areaServed": area_served()}
     sp = [r['price'] for r in s['pricing'] if r.get('price')]
     if sp: ld['offers'] = {"@type": "AggregateOffer", "priceCurrency": "TWD", "lowPrice": min(sp)}
     lds = [ld] + ([faq_ld(faqs)] if faqs else [])
@@ -1078,7 +1136,8 @@ def build_knowledge():
               "author": {"@type": "Organization", "name": SITE['name'], "url": DOMAIN + '/'}, "publisher": {"@type": "Organization", "name": SITE['name'], "url": DOMAIN + '/'}}
         page(f'/knowledge/{x["slug"]}.html', x['title'], adesc, body, active='/knowledge/',
              crumbs=[('/knowledge/', '水質知識'), (None, x['title'])], ld=ld, og_type='article',
-             og_image=og, og_alt=(f'{x["title"]}（文章封面示意圖）' if og else None))
+             og_image=og, og_alt=(f'{x["title"]}（文章封面示意圖）' if og else None),
+             lastmod=x.get('updated') or x.get('date'))
 
 def build_static():
     brands = ''.join(f'<li>{e(b["name"])}</li>' for b in SITE['brands'])
@@ -1114,12 +1173,21 @@ def build_static():
     if C.get('address'): rows.append(f'<li>{ic("pin")}<div><b>地址</b><a href="https://www.google.com/maps/search/?api=1&amp;query={quote(C["address"])}" target="_blank" rel="noopener">{e(C["address"])}</a></div></li>')
     if C.get('hours'): rows.append(f'<li>{ic("list")}<div><b>營業時間</b><span>{e(C["hours"])}</span></div></li>')
     if C.get('taxId'): rows.append(f'<li>{ic("list")}<div><b>統一編號</b><span>{e(C["taxId"])}</span></div></li>')
-    pending = '' if (C.get('lineId') or C.get('lineUrl')) else '<p class="notice">LINE 加好友連結準備中，現在請直接來電預約現場實地勘查。</p>'
+    has_line = bool(C.get('lineId') or C.get('lineUrl'))
+    tno = C.get('mobile') or C.get('phone')  # 沒有 LINE 連結時改用電話；手機、市話都沒有就不放按鈕（不 KeyError）
+    if has_line:
+        contact_cta = (f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>'
+                       f'<div class="line-qr"><img src="/assets/img/line-qr.jpg" width="160" height="160" alt="{e(SITE["short"])} LINE 好友 QR Code"><p>電腦版請用手機 LINE 掃描加好友</p></div>')
+    elif tno:
+        contact_cta = f'<a class="btn btn-primary btn-lg" href="tel:{tel(tno)}">{ic("phone")}<span>撥打 {e(tno)}</span></a>'
+    else:
+        contact_cta = ''
+    pending = '' if has_line else '<p class="notice">LINE 加好友連結準備中，現在請直接來電預約現場實地勘查。</p>'
     tips = ''.join(f'<li>{ic("check")}{e(t)}</li>' for t in ['您的區域（例如：台南市東區）與房型', '想詢問的設備或服務', '方便到府勘查的日期與時段'])
     body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">聯絡我們</span><h1>加 LINE，預約現場實地勘查</h1><p>師傅到府看過管路與環境，建議與報價最準確。</p></div></section>
 <section class="sec sec-tight"><div class="wrap two-col">
   <div class="contact-box">{pending}<ul class="contact-rows">{"".join(rows)}</ul>
-    {f'<a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a><div class="line-qr"><img src="/assets/img/line-qr.jpg" width="160" height="160" alt="鴻達淨水 LINE 好友 QR Code"><p>電腦版請用手機 LINE 掃描加好友</p></div>' if (C.get('lineId') or C.get('lineUrl')) else f'<a class="btn btn-primary btn-lg" href="tel:{tel(C["mobile"])}">{ic("phone")}<span>撥打 {e(C["mobile"])}</span></a>'}</div>
+    {contact_cta}</div>
   <div class="hl-box"><h2 class="h-sm">詢問時請提供</h2><ul class="hl-list">{tips}</ul></div>
 </div></section>'''
     page('/contact.html', '聯絡我們',
@@ -1138,21 +1206,42 @@ def build_static():
 {cta_band('找不到想看的內容？', '加 LINE 告訴我們你想找的設備或服務，或預約現場實地勘查，師傅到府確認後再給你合適的方案與報價。')}'''
     page('/404.html', '找不到頁面', '您要找的頁面不存在或已移除，請回到首頁或瀏覽品牌商品、服務項目。', body, noindex=True)
 
+def valid_date(s):
+    try:
+        datetime.date.fromisoformat(str(s))
+        return True
+    except ValueError:
+        return False
+
 def build_meta():
-    today = datetime.date.today().isoformat()
-    urls = ''.join(f'<url><loc>{e(DOMAIN + p)}</loc><lastmod>{today}</lastmod></url>' for p in OUT_PAGES)
-    with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
-        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    with open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8') as f:
-        if SITE.get('indexable'):
-            f.write(f'User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n')
-        else:
-            f.write('# 網站建置中，暫不開放搜尋引擎索引（data/site.json 的 indexable 改為 true 即開放）\nUser-agent: *\nDisallow: /\n')
+    # lastmod 只放確實知道的內容日期（文章 updated／date）；其他頁省略，不用 build 當天日期充數
+    bad = [(p, lm) for p, lm in OUT_PAGES if lm and not valid_date(lm)]
+    if bad: raise ValueError('sitemap lastmod 不是 YYYY-MM-DD：' + '、'.join(f'{p}（{lm}）' for p, lm in bad))
+    urls = ''.join(f'<url><loc>{e(DOMAIN + p)}</loc>' + (f'<lastmod>{lm}</lastmod>' if lm else '') + '</url>' for p, lm in OUT_PAGES)
+    OUTPUT['sitemap.xml'] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+    if SITE.get('indexable'):
+        OUTPUT['robots.txt'] = f'User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n'
+    else:
+        OUTPUT['robots.txt'] = '# 網站建置中，暫不開放搜尋引擎索引（data/site.json 的 indexable 改為 true 即開放）\nUser-agent: *\nDisallow: /\n'
+
+def write_output():
+    """所有頁面都已在記憶體產生成功後才執行：先確認輸出路徑都在允許範圍，再刪舊輸出資料夾並寫入。
+    任何頁面產生失敗（資料缺欄位等）都會在這之前丟出例外，現有網站檔案不會被刪或改到一半。"""
+    for rel in OUTPUT:
+        top = rel.split('/')[0]
+        if '..' in rel.split('/') or not ('/' not in rel or top in OUT_DIRS):
+            raise ValueError(f'輸出路徑不在允許範圍：{rel}')
+    for d in OUT_DIRS:
+        shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
+    for rel, doc in OUTPUT.items():
+        out = os.path.join(ROOT, rel)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(doc)
 
 def main():
-    for d in ('products', 'services', 'knowledge', 'filters', 'brands'):
-        shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
     build_home(); build_products(); build_services(); build_filters(); build_brands(); build_knowledge(); build_static(); build_meta()
+    write_output()
     print(f'已產生 {len(OUT_PAGES)} 個頁面（版本 {V}）')
     if SHORT_DESC:
         print('提醒：以下頁面 description 少於 60 字，請補寫專屬說明：' + '、'.join(f'{p}（{n}）' for p, n in SHORT_DESC))
