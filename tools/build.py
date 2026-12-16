@@ -628,7 +628,7 @@ def build_home():
   </div>
 <div class="wall-head"><h3>施工實績牆</h3><p>鴻達實際安裝與清洗成品，管路整齊、完工如圖。</p></div>
   <div class="wall">
-    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-stainless-black-v1.webp', '黑色全戶軟水機與不鏽鋼前置過濾安裝實景')}</div>
+    <div class="ba-item"><span class="ba-tag">廚下淨熱</span>{img_html('assets/img/wall-kitchen-philips-hot-v1.webp', '廚下淨熱安裝實景，主機與檯面龍頭完整入鏡')}</div>
     <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-clack-black-v1.webp', '黑色全戶軟水機安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-white-bigblue-v1.webp', '白色全戶軟水機與藍色大胖全戶過濾安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">廚下淨熱</span>{img_html('assets/img/wall-aq928-v1.webp', '廚下淨熱一體機安裝實景，主機與龍頭完整入鏡')}</div>
