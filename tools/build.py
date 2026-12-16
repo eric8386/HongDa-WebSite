@@ -1211,6 +1211,13 @@ def build_static():
   <div class="sec-head">{eyebrow("專業訓練", "TRAINING")}<h2>持續進修，把工法做確實</h2></div>
   <figure class="ba cert-photo"><div class="ba-item">{img_html('assets/img/training-certificate-v1.webp', '水管清洗訓練結業合照')}</div><figcaption>水管清洗訓練結業。</figcaption></figure>
 </div></section>
+<section class="sec sec-tight sec-warm"><div class="wrap narrow">
+  <div class="sec-head">{eyebrow("工具與備料", "TOOLS")}<h2>工具整齊收納，現場施工不缺料</h2></div>
+  <figure class="ba"><div class="ba-grid">
+    <div class="ba-item"><span class="ba-tag">管件備料</span>{img_html('assets/img/fittings-storage-v1.webp', '不鏽鋼管件分類收納實景')}</div>
+    <div class="ba-item"><span class="ba-tag">工作車</span>{img_html('assets/img/work-van-tools-v1.webp', '工作車內工具箱整齊排列實景')}</div>
+  </div><figcaption>管件分類備料、工作車工具整齊收納，現場施工不缺料。</figcaption></figure>
+</div></section>
 <section class="sec sec-dark"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">服務流程</span><h2>從諮詢到完工，每一步都清楚</h2></div>
   <ol class="process timeline">{process_items()}</ol>
