@@ -967,3 +967,17 @@ section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
   .pain:hover,.he:hover,.trust-brands .brand-links a:hover,.cat-card:hover .cat-img img,
   .link:hover .ic,.he:hover .he-more .ic,.br-card:hover .br-more .ic{transform:none}
 }
+
+/* 第二場會議修正批：情境橫幅角標定位、文章正文封面、分類選購指南 */
+.banner{position:relative}
+.art-cover{margin:24px 0 0;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.art-cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.article .prose{margin-top:28px}
+.guide-card{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;background:linear-gradient(135deg,#fff,var(--bg-soft));border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;box-shadow:var(--shadow-sm)}
+.guide-card h2{font-size:var(--fs-h2);font-weight:600;margin-bottom:14px}
+.guide-card p{color:var(--ink-2);line-height:1.85;margin-bottom:1em}
+.guide-card p:last-child{margin-bottom:0}
+.guide-points{list-style:none;margin:0;padding:20px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);display:grid;gap:14px;align-content:start}
+.guide-points li{display:flex;gap:8px;line-height:1.6;color:var(--ink-2);font-size:15px}
+.guide-points .ic{flex:none;width:18px;height:18px;margin-top:3px;color:var(--brand)}
+@media (max-width:860px){.guide-card{grid-template-columns:1fr;padding:24px}}
