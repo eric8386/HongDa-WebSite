@@ -126,7 +126,6 @@ def footer():
     if C.get('hours'): rows.append(f'<li>{ic("list")}{e(C["hours"])}</li>')
     if C.get('taxId'): rows.append(f'<li>{ic("list")}統一編號：{e(C["taxId"])}</li>')
     year = datetime.date.today().year
-    qr = ('<div class="footer-qr"><img src="/assets/img/line-qr.jpg" width="96" height="96" loading="lazy" alt="LINE 好友 QR Code"><span>手機 LINE 掃描<br>加好友諮詢</span></div>') if (C.get('lineUrl') or C.get('lineId')) else ''
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
@@ -136,7 +135,7 @@ def footer():
     </div>
     <div><h2>服務項目</h2><ul>{svcs}</ul></div>
     <div><h2>產品分類</h2><ul>{cats}</ul></div>
-    <div><h2>聯絡資訊</h2><ul class="contact-list">{"".join(rows)}</ul>{qr}</div>
+    <div><h2>聯絡資訊</h2><ul class="contact-list">{"".join(rows)}</ul></div>
   </div>
   <div class="wrap footer-bottom"><span>© {year} {e(SITE["name"])}</span><span>產品規格依各品牌公開資料整理，實際以原廠為準。</span>
     <p class="footer-note">本站為{e(SITE["name"])}的商品展示與安裝服務網站，非各品牌原廠官網；商品名稱與商標屬各品牌所有。</p></div>
@@ -380,8 +379,9 @@ HERO_TILES = [
     ('whole', 'everpoll-fh-301', '全屋過濾', '總進水端攔截泥沙、鐵鏽與餘氯', 'assets/img/hero-whole.jpg'),
 ]
 
-HERO_SVC = [('tank', '/services/tank-cleaning.html', '水塔清洗'), ('pipe', '/services/pipe-cleaning.html', '管路清洗'),
-            ('sun', '/services/solar-heater-cleaning.html', '太陽能清洗')]
+HERO_SVC = [('tank', '/services/tank-cleaning.html', '水塔清洗', '定期清洗，減少沉積物'),
+            ('pipe', '/services/pipe-cleaning.html', '管路清洗', '清除管壁鏽垢與沉積'),
+            ('sun', '/services/solar-heater-cleaning.html', '太陽能清洗', '清洗集熱板與儲水桶')]
 
 def hero_entries():
     """Hero 圖下方的入口列：3 個分類＋3 個清洗服務（保留原 HERO_TILES 與清洗服務的 6 個連結）。"""
@@ -395,8 +395,9 @@ def hero_entries():
         src = c.get('image') or (img[0] if img else p['image'])
         out += (f'<a class="he he-cat" href="{cat_url(cat)}"><span class="he-img">{img_html(src, "", lazy=False)}</span>'
                 f'<span class="he-txt"><b>{e(c["short"])}</b><small>{e(desc)}</small><span class="he-more">看 {n} 款 {ic("arrow")}</span></span></a>')
-    out += ''.join(f'<a class="he he-svc" href="{h}"><span class="he-ic">{ic(i)}</span><span class="he-txt"><small>清洗服務</small><b>{t}</b></span>{ic("arrow", "ic he-go")}</a>'
-                   for i, h, t in HERO_SVC)
+    out += ''.join(f'<a class="he he-svc" href="{h}"><span class="he-ic">{ic(i)}</span>'
+                   f'<span class="he-txt"><b>{t}</b><small>{d}</small><span class="he-more">了解流程 {ic("arrow")}</span></span></a>'
+                   for i, h, t, d in HERO_SVC)
     return out
 
 def hero_visual():
