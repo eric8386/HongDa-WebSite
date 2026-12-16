@@ -18,6 +18,7 @@
 - SEO/架構整理完成：footer 聯絡頁入口、sitemap 文章 lastmod（其他頁省略）、build 失敗保護與空區塊不輸出、結構化資料（無價商品不輸出 offers、有價補 availability/ListPrice、LocalBusiness 首頁+聯絡頁共用地址拆欄 areaServed 台南市）、CLAUDE.md 文件同步；GSC/商家 repo 查不到驗證證據，上線後確認提交 sitemap
 - 商品介紹圖更正：DCS-180R、EVA-180R 的 03 圖換正確 180R 矮桶圖（官方主圖合成、標示 74 cm），DCS-370R1 的 03 圖補正型號標示（桌面+手機版）
 - 安裝與定期保養頁新增濾心更換實拍 4 張（日期浮水印去除、直式 3:4 與橫式 4:3 分組排列、濾心主體完整）
+- 直輸 RO 安裝情境圖換 EVERPOLL 實機外觀（svc-ro-install-v3，情境示意角標保留）
 - 圖片清理：GR 1000 主圖換正確 UVC 龍頭圖、刪除/移出舊圖 7 張約 541KB（本機備份）、BRITA 濾心頁加整機過濾示意說明；DCS/EVA-180R 的 03 圖依負責人指示以原版型改字 350→180（桌面+手機版）
 
 ## 待決定／待提供
