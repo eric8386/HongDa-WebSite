@@ -878,14 +878,17 @@ def build_service(s):
                    f'<div class="ba-item"><span class="ba-tag">清洗前</span>{img_html(ba["before"], ba.get("beforeAlt") or "")}</div>'
                    f'<div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html(ba["after"], ba.get("afterAlt") or "")}</div>'
                    f'</div>{cap}</figure></div></section>')
-    # 選填 photos：實際施工照片相簿（[{src, alt, caption}]，4:3，桌機兩欄、手機一欄）
+    # 選填 photos：實際施工照片相簿（[{src, alt, caption}]，桌機兩欄、手機一欄；
+    # 直式圖加 is-portrait 用 3:4 格、橫式 4:3 格，同方向排同一列時格線對齊、不裁主體）
     photos = s.get('photos') or []
     photos_html = ''
     if photos:
-        items = ''.join(
-            f'<figure class="svc-photo"><div class="svc-photo-img">{img_html(p["src"], p.get("alt") or "")}</div>'
-            + (f'<figcaption>{e(p["caption"])}</figcaption>' if p.get('caption') else '') + '</figure>'
-            for p in photos)
+        def photo_item(p):
+            wh = img_size(p['src'])
+            orient = ' is-portrait' if wh and wh[1] > wh[0] else ''
+            return (f'<figure class="svc-photo{orient}"><div class="svc-photo-img">{img_html(p["src"], p.get("alt") or "")}</div>'
+                    + (f'<figcaption>{e(p["caption"])}</figcaption>' if p.get('caption') else '') + '</figure>')
+        items = ''.join(photo_item(p) for p in photos)
         note = f'<p class="svc-photos-note">{e(s["photosNote"])}</p>' if s.get('photosNote') else ''
         photos_html = (f'<section class="sec sec-tight"><div class="wrap narrow">'
                        f'<div class="sec-head"><h2>{e(s.get("photosTitle") or "實際施工照片")}</h2></div>'
