@@ -22,6 +22,7 @@
 - 上線前全站檢查 tools/check_site.py（唯讀）：126 頁 11 PASS／1 WARN／0 FAIL（H1 唯一、標題不跳級、alt/寬高、內部連結、no-cache、noindex、canonical、sitemap 125 筆與 main 一致、JSON-LD 248 段）；WARN 為 123 張 lazy 商品介紹長圖 >200KB（8 張 >1MiB，Codex 評估強制壓縮傷文字清晰度，列已知問題，後續優先處理最大 8 張）
 
 ## 待決定／待提供
+- 已完成合併前審查，等待決定（2026-12-16 第一場審查會議，紀錄在 .ai-forum/2026-12-16-review/，不進 git；確認前不修改程式碼、不刪除檔案）
 - 信任區／關於頁真實照片（等朱世文提供）
 - 階段 7 合併 main 上線（須朱世文同意，合併前同步 main、衝突列出）
 
