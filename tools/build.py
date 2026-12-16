@@ -638,7 +638,7 @@ def build_home():
     <div class="ba-item"><span class="ba-tag">加壓供水</span>{img_html('assets/img/wall-booster-pump-v1.webp', '加壓馬達與供水設備安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-yard-v1.webp', '全戶軟水安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">全戶過濾</span>{img_html('assets/img/wall-bigblue-sunset-v1.webp', '屋頂大胖全戶過濾與加壓馬達安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">蓄水池清洗</span>{img_html('assets/img/reservoir-cleaning-after-v1.webp', '蓄水池清洗後實景')}</div>
+    <div class="ba-item"><span class="ba-tag">前置過濾</span>{img_html('assets/img/wall-prefilter-gauge-v1.webp', '黑色前置過濾器、壓力表與配管安裝實景')}</div>
     <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-brick-v1.webp', '全戶軟水機安裝實景')}</div>
   </div>
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
