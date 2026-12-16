@@ -443,9 +443,9 @@ HERO_TILES = [
     ('whole', 'everpoll-fh-301', '全屋過濾', '總進水端攔截泥沙、鐵鏽與餘氯', 'assets/img/hero-whole.jpg'),
 ]
 
-HERO_SVC = [('tank', '/services/tank-cleaning.html', '水塔清洗', '定期清洗，減少沉積物'),
-            ('pipe', '/services/pipe-cleaning.html', '管路清洗', '清除管壁鏽垢與沉積'),
-            ('sun', '/services/solar-heater-cleaning.html', '太陽能清洗', '清洗集熱板與儲水桶')]
+HERO_SVC = [('tank-cleaning', '水塔清洗', '定期清洗，減少沉積物'),
+            ('pipe-cleaning', '管路清洗', '清除管壁鏽垢與沉積'),
+            ('solar-heater-cleaning', '太陽能清洗', '清洗集熱板與儲水桶')]
 
 def hero_entries():
     """Hero 圖下方的入口列：3 個分類＋3 個清洗服務（保留原 HERO_TILES 與清洗服務的 6 個連結）。"""
@@ -459,9 +459,14 @@ def hero_entries():
         src = c.get('image') or (img[0] if img else p['image'])
         out += (f'<a class="he he-cat" href="{cat_url(cat)}"><span class="he-img">{img_html(src, "", lazy=False)}</span>'
                 f'<span class="he-txt"><b>{e(c["short"])}</b><small>{e(desc)}</small><span class="he-more">看 {n} 款 {ic("arrow")}</span></span></a>')
-    out += ''.join(f'<a class="he he-svc" href="{h}"><span class="he-ic">{ic(i)}</span>'
-                   f'<span class="he-txt"><b>{t}</b><small>{d}</small><span class="he-more">了解流程 {ic("arrow")}</span></span></a>'
-                   for i, h, t, d in HERO_SVC)
+    svc_by_slug = {s['slug']: s for s in SERVICES}
+    for slug, t, d in HERO_SVC:
+        s = svc_by_slug.get(slug) or {}
+        src = s.get('image')
+        thumb = (f'<span class="he-img he-img-cover">{img_html(src, s.get("name") or t, lazy=False)}</span>'
+                 if src else f'<span class="he-ic">{ic("house")}</span>')
+        out += (f'<a class="he he-svc" href="/services/{slug}.html">{thumb}'
+                f'<span class="he-txt"><b>{t}</b><small>{d}</small><span class="he-more">了解流程 {ic("arrow")}</span></span></a>')
     return out
 
 def hero_visual():

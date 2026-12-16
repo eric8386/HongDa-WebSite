@@ -147,6 +147,7 @@ button{font:inherit;cursor:pointer}
 .he:hover{border-color:var(--water);box-shadow:var(--shadow-md);transform:translateY(-2px)}
 .he-img{flex:none;width:64px;aspect-ratio:4/3;border-radius:var(--radius-xs);overflow:hidden;background:var(--bg-soft)}
 .he-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.he-img-cover img{object-fit:cover;mix-blend-mode:normal}
 .he-txt{display:flex;flex-direction:column;align-self:stretch;min-width:0;line-height:1.45}
 .he-txt b{font-size:16px;font-weight:900;color:var(--navy);min-height:1.45em}
 .he-txt small{font-size:12.5px;color:var(--muted);white-space:normal;overflow-wrap:anywhere;min-height:calc(2*1.45em)}
