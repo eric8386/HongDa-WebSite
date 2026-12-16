@@ -656,8 +656,8 @@ section[id^="k-"],.fm-sec[id]{scroll-margin-top:88px}
   .hero-grid{padding:36px 0 90px}
   .lead{font-size:16px}
   .hero-cta .btn{width:100%}
-  /* Hero 手機：文字 → CTA → 情境圖（4:5）→ 入口列 2×3 */
-  .hero-visual{aspect-ratio:4/5;border-radius:var(--radius)}
+  /* Hero 手機：文字 → CTA → 情境圖（4:3 寬圖）→ 入口列 2×3 */
+  .hero-visual{aspect-ratio:4/3;border-radius:var(--radius)}
   .hero-visual.is-ph{aspect-ratio:auto;padding:24px 12px}
   .hv-chain{gap:4px}
   .hv-chain::before{top:22px}

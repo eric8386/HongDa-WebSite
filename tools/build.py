@@ -465,7 +465,7 @@ def hero_entries():
     return out
 
 def hero_visual():
-    """Hero 右側大圖。data/site.json 有 heroImage 才輸出圖片（手機可另給 heroImageMobile 4:5）；
+    """Hero 右側大圖。data/site.json 有 heroImage 才輸出圖片（手機可另給 heroImageMobile 4:3）；
     還沒有情境圖時用純裝飾的用水路徑圖示佔位（aria-hidden，不放任何照片）。"""
     src = SITE.get('heroImage')
     if src:
