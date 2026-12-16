@@ -682,8 +682,10 @@ def gallery_html(p):
             return ''
         return f' srcset="{a(m)} 828w, {a(src)} {sz[0]}w" sizes="(max-width: 900px) calc(100vw - 32px), 860px"'
     imgs = ''.join(f'<img src="{a(x["src"])}"{srcset(x["src"])} alt="{e(x.get("alt") or p["name"])}"' + (f' width="{img_size(x["src"])[0]}" height="{img_size(x["src"])[1]}"' if img_size(x["src"]) else '') + ' loading="lazy" decoding="async">' for x in g)
+    sys_note = '<p class="note center">以下介紹圖為 mypure GR 整機過濾流程示意，圖中標示為整機雙濾芯配置。</p>' if p['id'] in ('brita-gr600-4-in-1', 'brita-gr600-ro') else ''
     return f'''<section class="pd-gallery" id="intro"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">產品介紹</span><h2>{e(p["name"])}</h2></div>
+  {sys_note}
   <div class="gallery-stack">{imgs}</div>
   <p class="note center">產品介紹圖片來源：{e(BRANDS[p["brand"]]["name"])} 原廠資料。</p>
 </div></section>'''
