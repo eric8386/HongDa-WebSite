@@ -342,7 +342,7 @@ HongDa-WebSite/
 | 4 | `assets/catalog/thumb/official/{同上 4 張}.jpg` | 上面 4 張的縮圖 |
 | 3 | `assets/img/lifestyle-{install,kitchen,tea}.svg` | 目前沒有任何頁面使用 |
 
-如果只算 `assets/` 底下，沒被引用的有 11 張（738 − 727 = 11，數字對得上）。**刪不刪要先問朱世文**（workflow.md 規定刪檔要先問）。
+如果只算 `assets/` 底下，沒被引用的有 11 張（738 − 727 = 11，數字對得上）。**刪不刪要先問負責人**（workflow.md 規定刪檔要先問）。
 
 ### 4.6 注意：`.codex-attachments/` 被 commit 進 git 了
 
@@ -364,7 +364,7 @@ AGENTS.md 寫「`.codex-attachments/` 不要加進 git」，但這 5 張 jpg 已
 | `assets/css/site.css` | 樣式 | Codex（美編）／Claude Code |
 | `assets/js/site.js` | 互動 | Claude Code |
 | `assets/img/**`、`assets/catalog/**` | 圖片（處理好的 WebP 放在現有資料夾，不另外開新的） | Codex |
-| `assets/source/0X-*/` | 素材，檔名用英文小寫加連字號加 `-vN` | Muse／朱世文 |
+| `assets/source/0X-*/` | 素材，檔名用英文小寫加連字號加 `-vN` | Muse／負責人 |
 | `version.json` | 只能用 `./scripts/bump-version.sh` 更新 | — |
 | `docs/*.md` | 文件（本次只改了 inventory.md） | — |
 
@@ -381,11 +381,11 @@ AGENTS.md 寫「`.codex-attachments/` 不要加進 git」，但這 5 張 jpg 已
 | `CLAUDE.md` | 專案規則 |
 | `CNAME`、`.nojekyll` | GitHub Pages 網域和設定 |
 | `scripts/bump-version.sh` | 版本號加重建的固定流程 |
-| `data/site.json` 的 `indexable: false` | 朱世文明確說「可以公開」之前都要維持 |
+| `data/site.json` 的 `indexable: false` | 負責人明確說「可以公開」之前都要維持 |
 | `page()` 裡的 Cache-Control／Pragma／Expires 三個 no-cache meta | 每頁都要有，新增頁面也要走 `page()` |
 | `.gitignore`（`.DS_Store`、`.claude/`、`website-transfer.zip`） | 避免敏感或不相關的檔案進 git |
 | 內容紅線 | 不能編造證照、案例、評價、價格、規格；飛利浦一律「洽詢」；不顯示傳真、服務地區、負責人姓名；H1 不強調「台南」；不要加回「水質檢測」；CTA 統一「LINE 預約諮詢」（商品頁、品牌頁、分類空狀態的例外文字照舊） |
-| Git 規則 | Claude Code／Codex 不 commit、不 push；一律在 `design-update` 分支工作；合併到 main、上線、刪檔都要先問朱世文；禁止 force push |
+| Git 規則 | Claude Code／Codex 不 commit、不 push；一律在 `design-update` 分支工作；合併到 main、上線、刪檔都要先問負責人；禁止 force push |
 
 ---
 
