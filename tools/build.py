@@ -588,7 +588,7 @@ def build_home():
   </div>
 </div></section>
 
-<section class="sec"><div class="wrap">
+<section class="sec home-services"><div class="wrap">
   <div class="sec-head row"><div>{eyebrow("服務項目", "SERVICES")}<h2>安裝、清洗、保養一次到位</h2></div><a class="link" href="/services/">所有服務 {ic("arrow")}</a></div>
   <div class="s-grid">{"".join(service_card(s, ph=True) for s in SERVICES)}</div>
 </div></section>
@@ -598,7 +598,7 @@ def build_home():
   <div class="cats">{cats}</div>
 </div></section>
 
-<section class="sec"><div class="wrap">
+<section class="sec home-featured"><div class="wrap">
   <div class="sec-head row"><div>{eyebrow("熱門機型", "PRODUCTS")}<h2>常被詢問的推薦機型</h2></div><a class="link" href="/products/">更多機型 {ic("arrow")}</a></div>
   <div class="p-grid feat">{"".join(product_card(p) for p in feat)}</div>
 </div></section>
@@ -628,7 +628,7 @@ def build_home():
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
 {trust}
-<section class="sec"><div class="wrap narrow">
+<section class="sec home-faq"><div class="wrap narrow">
   <div class="sec-head">{eyebrow("常見問題", "FAQ")}<h2>選購前最常被問的問題</h2></div>
   {faq_html(SITE["faqs"][:5])}
   <p class="center"><a class="link" href="/faq.html">看全部常見問題 {ic("arrow")}</a></p>
@@ -881,7 +881,7 @@ def build_service(s):
     ba_html = ''
     if ba:
         cap = f'<figcaption>{e(ba["caption"])}</figcaption>' if ba.get('caption') else ''
-        ba_html = (f'<section class="sec sec-tight"><div class="wrap narrow"><figure class="ba"><div class="ba-grid">'
+        ba_html = (f'<section class="sec sec-tight svc-shots"><div class="wrap narrow"><figure class="ba"><div class="ba-grid">'
                    f'<div class="ba-item"><span class="ba-tag">清洗前</span>{img_html(ba["before"], ba.get("beforeAlt") or "")}</div>'
                    f'<div class="ba-item"><span class="ba-tag is-after">清洗後</span>{img_html(ba["after"], ba.get("afterAlt") or "")}</div>'
                    f'</div>{cap}</figure></div></section>')
@@ -897,7 +897,7 @@ def build_service(s):
                     + (f'<figcaption>{e(p["caption"])}</figcaption>' if p.get('caption') else '') + '</figure>')
         items = ''.join(photo_item(p) for p in photos)
         note = f'<p class="svc-photos-note">{e(s["photosNote"])}</p>' if s.get('photosNote') else ''
-        photos_html = (f'<section class="sec sec-tight"><div class="wrap narrow">'
+        photos_html = (f'<section class="sec sec-tight svc-shots"><div class="wrap narrow">'
                        f'<div class="sec-head"><h2>{e(s.get("photosTitle") or "實際施工照片")}</h2></div>'
                        f'<div class="svc-photos">{items}</div>{note}</div></section>')
     # whole-house：主圖（首屏）之後的情境橫幅
@@ -905,7 +905,7 @@ def build_service(s):
                   if s['slug'] == 'whole-house' else '')
     # 選填 intro：服務介紹段落（主圖後、pains 前）
     intro = s.get('intro') or []
-    intro_html = (f'<section class="sec sec-tight"><div class="wrap narrow svc-intro"><h2>服務介紹</h2>'
+    intro_html = (f'<section class="sec sec-tight svc-overview"><div class="wrap narrow svc-intro"><h2>服務介紹</h2>'
                   + ''.join(f'<p>{e(x)}</p>' for x in intro) + '</div></section>') if intro else ''
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
   <div><span class="eyebrow">台南在地服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
@@ -914,7 +914,7 @@ def build_service(s):
 </div></section>
 {svc_banner}
 {intro_html}
-<section class="sec"><div class="wrap two-col">
+<section class="sec svc-needs"><div class="wrap two-col">
   <div><h2 class="h-sm">這些情況，建議安排{e(s["name"])}</h2><ul class="pain-list">{pains}</ul></div>
   <div class="hl-box"><h2 class="h-sm">服務重點</h2><ul class="hl-list">{hl}</ul>{src}</div>
 </div></section>
@@ -924,12 +924,12 @@ def build_service(s):
   <div class="sec-head"><span class="eyebrow">施工流程</span><h2>{e(s["name"])}怎麼進行？</h2></div>
   <ol class="steps timeline-light">{steps}</ol>
 </div></section>
-<section class="sec"><div class="wrap narrow">
+<section class="sec svc-pricing"><div class="wrap narrow">
   <div class="sec-head"><span class="eyebrow">收費方式</span><h2>{e(s.get("priceHead") or "依房型與現場狀況報價")}</h2><p>{e(s.get("priceIntro") or "加 LINE 預約現場實地勘查，依現場狀況報價，確認後再施工。")}</p></div>
   <div class="table-wrap"><table class="tbl price-tbl"><thead><tr><th>類型</th><th>費用</th><th>計價依據</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>
 {rel}
-{f'<section class="sec"><div class="wrap narrow"><div class="sec-head"><h2>常見問題</h2></div>{faq_html(faqs)}</div></section>' if faqs else ''}
+{f'<section class="sec svc-faq"><div class="wrap narrow"><div class="sec-head"><h2>常見問題</h2></div>{faq_html(faqs)}</div></section>' if faqs else ''}
 {cta_band(s.get('ctaTitle') or f'預約{s["name"]}現場實地勘查', s.get('ctaText') or '告訴我們地址區域、房型與需求，我們會安排時間到府勘查並報價。')}'''
     ld = {"@context": "https://schema.org", "@type": "Service", "name": s['title'], "serviceType": s['name'], "description": s['lead'],
           "provider": business_ref(), "areaServed": area_served()}
