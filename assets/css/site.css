@@ -470,6 +470,7 @@ button{font:inherit;cursor:pointer}
 .btn-copy:hover{border-color:var(--brand);color:var(--brand)}
 .btn-copy .ic{width:16px;height:16px;color:var(--brand)}
 .pd-meta,.ask-meta,.cta-meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;line-height:1.6;color:var(--muted)}
+.pd-meta>span,.ask-meta>span,.cta-meta>span{white-space:nowrap}
 .pd-meta{margin-top:10px}
 .pd-svc{margin-top:12px;font-size:15px}
 /* 內文詢問入口（首頁服務項目下、商品頁安裝確認與濾心表下） */

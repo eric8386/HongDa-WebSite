@@ -66,7 +66,9 @@ def tel_no():
 def contact_meta(cls='cta-meta'):
     """CTA 旁的營業時間與 LINE ID（資料都來自 site.json contact，只此一處組字，避免多份文字不一致）。"""
     parts = []
-    if C.get('hours'): parts.append(f'<span>營業時間：{e(C["hours"])}；非時段可留 LINE</span>')
+    if C.get('hours'):
+        parts.append(f'<span>營業時間：{e(C["hours"])}</span>')
+        parts.append('<span>非時段可留 LINE</span>')
     if C.get('lineId'): parts.append(f'<span>LINE ID：{e(C["lineId"])}</span>')
     return f'<p class="{cls}">{"".join(parts)}</p>' if parts else ''
 
