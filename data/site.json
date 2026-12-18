@@ -7,7 +7,7 @@
   "areas": [
     "台南市"
   ],
-  "description": "台南安南區在地淨水工程：水管清洗、水塔清洗、太陽能熱水器清洗，以及直輸 RO、全戶淨水、全戶軟水、廚下加熱器規劃安裝與定期保養。",
+  "description": "台南安南區淨水工程：水管清洗、水塔清洗、太陽能熱水器清洗，以及直輸 RO、全戶淨水、全戶軟水、廚下加熱器規劃安裝與定期保養。",
   "contact": {
     "taxId": "10863173",
     "mobile": "0956-742-427",
@@ -288,7 +288,7 @@
     "everpoll-ro-900g",
     "3m-hpure-15g",
     "everpoll-evb-398",
-    "everpoll-jh-r3000",
+    "everpoll-jh-r3000-plus",
     "clack-cws35-2e10r"
   ],
   "cases": [],
@@ -318,7 +318,7 @@
     },
     {
       "q": "價格怎麼計算？網站上的價格是最終價格嗎？",
-      "a": "設備（淨水器、軟水機、加熱器等）產品頁標示的官方售價含標準安裝；濾心標示的是濾心本身的價格，需要到府更換可加 LINE 諮詢。水塔、水管等清洗服務依房型、樓層、管路與現場狀況報價。現場管路或施工條件特殊、需要加項時，會在現場實地勘查後先說明並另行報價，確認後才施工。實際價格以 LINE 報價為準。"
+      "a": "設備（淨水器、軟水機、加熱器等）產品頁標示的價格依原廠官方通路公告，設備售價含標準安裝；濾心標示的是濾心本身的價格，需要到府更換可加 LINE 諮詢。水塔、水管等清洗服務依房型、樓層、管路與現場狀況報價。現場管路或施工條件特殊、需要加項時，會在現場實地勘查後先說明並另行報價，確認後才施工。實際價格以 LINE 報價為準。"
     },
     {
       "q": "社區管委會可以安排水塔與蓄水池清洗嗎？",
@@ -357,7 +357,7 @@
   "aboutImage": "assets/img/reservoir-cleaning-during-v1.webp",
   "articleCovers": {
     "選購指南": "assets/img/art-buying-guide-v1.webp",
-    "台南在地": "assets/img/art-local-v1.webp",
+    "台南用水": "assets/img/art-local-v1.webp",
     "水質知識": "assets/img/art-water-quality-v1.webp",
     "濾心與保養": "assets/img/art-maintenance-v1.webp",
     "故障排查": "assets/img/art-troubleshooting-v1.webp",

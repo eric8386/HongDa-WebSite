@@ -86,14 +86,14 @@ def price_html(p, big=False):
     return '<span class="price ask"><em>價格</em> 請洽 LINE</span>'
 
 def install_note(p):
-    """商品頁價格框下方的安裝說明（使用者決定）：官方售價含標準安裝，現場加項另行報價；濾心只標本身價格。"""
+    """商品頁價格框下方的安裝說明（使用者決定）：設備售價含標準安裝，現場加項另行報價；濾心只標本身價格。"""
     if p.get('cat') == 'filter':
         if p.get('price'):
             return '此為濾心本身的官方售價；需要到府更換，可加 LINE 諮詢。'
         return '價格請洽詢；需要到府更換，可加 LINE 諮詢。'
     extra = '現場管路或施工條件特殊、需要加項時，會在現場實地勘查後先說明並另行報價，確認後才施工。'
     if p.get('price'):
-        return '官方售價含標準安裝；' + extra
+        return '設備售價含標準安裝（價格依原廠官方通路公告）；' + extra
     return '報價含標準安裝；' + extra
 
 # ---------- icons ----------
@@ -574,7 +574,7 @@ def build_home():
     ]
     pains_html = ''.join(f'<a class="pain" href="{h}">{ic(i)}<div><h3>{e(t)}</h3><p>{e(d)}</p></div>{ic("arrow", "ic go")}</a>' for i, t, d, h in pains)
     why = [
-        ('tag', '官方售價公開', '官方售價含標準安裝；清洗服務與現場加項依現場狀況透明報價，確認後才施工。'),
+        ('tag', '官方售價公開', '設備售價含標準安裝（價格依原廠官方通路公告）；清洗服務與現場加項依現場狀況透明報價，確認後才施工。'),
         ('list', '多品牌比較', '、'.join(b['name'].split(' ')[0] for b in SITE['brands']) + '，依需求挑選，不綁單一品牌。'),
         ('check', '施工流程公開', '每項服務都列出完整步驟，施工前先說清楚做什麼、要多久。'),
         ('care', '到期主動提醒', '濾心更換、水塔清洗時間到了，用 LINE 提醒你，不用自己記。'),
@@ -607,9 +607,9 @@ def build_home():
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">{e(SITE.get("tagline") or "台南在地淨水工程")}</span>
+      <span class="eyebrow">{e(SITE.get("tagline") or "台南淨水工程")}</span>
       <h1>從水塔到水龍頭，<br><span class="hl">全家用水一次顧好</span></h1>
-      <p class="lead">台南在地淨水工程：直輸 RO、全戶淨水與軟水安裝，水塔清洗、自來水管路清洗與定期保養。先了解你家的水，再推薦真正需要的方案。</p>
+      <p class="lead">台南淨水工程：直輸 RO、全戶淨水與軟水安裝，水塔清洗、自來水管路清洗與定期保養。先了解你家的水，再推薦真正需要的方案。</p>
       <div class="hero-cta">
         <a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
         <a class="btn btn-ghost btn-lg" href="#finder">3 步驟找出適合方案 {ic("arrow")}</a>
@@ -993,7 +993,7 @@ def build_service(s):
     intro_html = (f'<section class="sec sec-tight svc-overview"><div class="wrap narrow svc-intro"><h2>服務介紹</h2>'
                   + ''.join(f'<p>{e(x)}</p>' for x in intro) + '</div></section>') if intro else ''
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
-  <div><span class="eyebrow">台南在地服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
+  <div><span class="eyebrow">台南到府服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
     <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
   {svc_media}
 </div></section>
@@ -1145,7 +1145,7 @@ def build_brands():
         page(f'/brands/{b["slug"]}.html', f'{b["name"]} 淨水設備與濾心', bdesc,
              body, active='/products/', crumbs=[('/products/', '品牌商品'), ('/brands/', '品牌介紹'), (None, b['name'])], ld=ld)
 
-ART_CATS = ['選購指南', '濾心與保養', '安裝與空間規劃', '故障排查', '水質知識', '台南在地']
+ART_CATS = ['選購指南', '濾心與保養', '安裝與空間規劃', '故障排查', '水質知識', '台南用水']
 REL_LABEL = {
     '/services/tank-cleaning.html': '水塔清洗', '/services/pipe-cleaning.html': '自來水管路清洗',
     '/services/solar-heater-cleaning.html': '太陽能熱水器清洗',
@@ -1177,7 +1177,7 @@ def build_knowledge():
         f'<div class="art-grid">{"".join(art_card(x) for x in ARTICLES if x.get("cat") == c)}</div></div></section>'
         for i, c in enumerate(present))
     body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">水質知識</span><h1>選購與保養前，先看懂這些</h1>'
-            f'<p>共 {len(ARTICLES)} 篇，整理淨水、軟水、濾心保養、故障排查與台南在地用水知識。</p>'
+            f'<p>共 {len(ARTICLES)} 篇，整理淨水、軟水、濾心保養、故障排查與台南用水知識。</p>'
             f'<div class="frow fm-jump">{jumps}</div></div></section>'
             f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-hard-water-v1.webp", "硬水水垢問題示意")}</div></section>'
             f'{secs}{cta_band()}')
@@ -1207,8 +1207,8 @@ def build_knowledge():
             '濾心與保養': ('濾心該換了嗎？傳型號確認', '拍下機身型號標籤傳到 LINE，我們幫你確認適用濾心與更換週期，再約到府更換。'),
             '故障排查': ('設備出狀況？先傳照片給我們看', '把異常狀況拍照或錄影傳到 LINE，我們先協助判斷，必要時再約到府檢修。'),
             '選購指南': ('不知道選哪台？先聊聊你家狀況', '加 LINE 告訴我們家庭人口、用水習慣與預算，我們依需求建議適合的機型，不硬推。'),
-            '安裝與空間規劃': ('櫥下空間夠不夠？傳照片評估', '拍下櫥下與檯面照片傳到 LINE，我們先協助評估安裝條件，再約現場確認。'),
-            '台南在地': ('你家用水也有這些問題？', '加 LINE 預約現場實地勘查，到府看過水塔、管路與設備狀況再給具體建議。'),
+            '安裝與空間規劃': ('櫥下空間夠不夠？先問我們', '加 LINE 說明櫥下與檯面的空間狀況，我們先協助初步評估安裝條件，再預約現場實地勘查確認。'),
+            '台南用水': ('你家用水也有這些問題？', '加 LINE 預約現場實地勘查，到府看過水塔、管路與設備狀況再給具體建議。'),
             '水質知識': ('想改善家裡的水？先問我們', '加 LINE 描述你遇到的用水問題，我們依狀況建議處理方式，必要時到府勘查。'),
         }
         cta_t, cta_d = ART_CTA.get(x.get('cat'), ('想直接問我們？', '加 LINE 預約現場實地勘查，到府看過再給你具體建議。'))
@@ -1256,7 +1256,7 @@ def build_static():
     <p>{e(SITE["short"])}專注在居家用水的完整解決方案：從水塔、自來水管路的清洗，到全戶淨水、全戶軟水，再到廚房的直輸 RO 與廚下加熱器，以及後續的濾心更換與保養。</p>
     <p>每個家庭的水質、房型與預算都不一樣。我們的做法是先了解你家的狀況，必要時先到府實地勘查，再建議真正需要的設備，避免花冤枉錢。</p>
     <h2>我們的原則</h2>
-    <ul><li>官方售價含標準安裝；清洗服務與現場加項依現場狀況透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
+    <ul><li>設備售價含標準安裝（價格依原廠官方通路公告）；清洗服務與現場加項依現場狀況透明報價</li><li>施工前說明流程與內容</li><li>多品牌比較，依需求挑選</li><li>完工後說明使用與保養方式</li></ul>
   </div>
   <div class="hl-box"><h2 class="h-sm">銷售品牌</h2><ul class="brand-list">{brands}</ul></div>
 </div></section>
