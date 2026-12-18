@@ -55,8 +55,29 @@ def line_href():
     if C.get('lineUrl'):
         return C['lineUrl']
     if C.get('lineId'):
-        return 'https://line.me/R/ti/p/' + quote(C['lineId'])
+        # 個人 LINE ID 用 ~ID 加好友；官方帳號 ID（@開頭）直接接在 /R/ti/p/ 後
+        lid = C['lineId']
+        return 'https://line.me/R/ti/p/' + quote(lid if lid.startswith('@') else '~' + lid)
     return '/contact.html'
+
+def tel_no():
+    return C.get('mobile') or C.get('phone') or ''
+
+def contact_meta(cls='cta-meta'):
+    """CTA 旁的營業時間與 LINE ID（資料都來自 site.json contact，只此一處組字，避免多份文字不一致）。"""
+    parts = []
+    if C.get('hours'):
+        parts.append(f'<span>營業時間：{e(C["hours"])}</span>')
+        parts.append('<span>非時段可留 LINE</span>')
+    if C.get('lineId'): parts.append(f'<span>LINE ID：{e(C["lineId"])}</span>')
+    return f'<p class="{cls}">{"".join(parts)}</p>' if parts else ''
+
+def ask_box(lead, note='', label='LINE 預約諮詢', copy='', meta=False):
+    """內文詢問入口：綠色 LINE 按鈕＋輔助文案（＋選填小字）。copy＝點擊時背景嘗試複製的詢問文字（商品頁帶機型）。"""
+    ca = f' data-copy-text="{e(copy)}"' if copy else ''
+    small = f'<small class="ask-note">{e(note)}</small>' if note else ''
+    return (f'<div class="ask-box"><a class="btn btn-line" href="{e(line_href())}" data-line{ca}>{ic("line")}<span>{e(label)}</span></a>'
+            f'<div class="ask-copy"><p class="ask-lead">{e(lead)}</p>{small}{contact_meta("ask-meta") if meta else ""}</div></div>')
 
 def price_html(p, big=False):
     if p.get('price'):
@@ -131,13 +152,14 @@ def header(active):
   </div>
 </header>'''
 
-def footer():
+def footer(bar=None):
+    """bar：商品頁傳 {'copy': 詢問文字}，手機底欄改為 LINE／電話兩格（約六成／四成），不放「找方案」。"""
     cats = ''.join(f'<li><a href="{cat_url(c["key"])}">{e(c["name"])}</a></li>' for c in SITE['categories'])
     svcs = ''.join(f'<li><a href="/services/{s["slug"]}.html">{e(s["name"])}</a></li>' for s in SERVICES)
     rows = []
     if C.get('mobile'): rows.append(f'<li>{ic("phone")}<span>手機：<a href="tel:{tel(C["mobile"])}">{e(C["mobile"])}</a></span></li>')
     if C.get('phone'): rows.append(f'<li>{ic("phone")}<span>電話：<a href="tel:{tel(C["phone"])}">{e(C["phone"])}</a></span></li>')
-    if C.get('lineId'): rows.append(f'<li>{ic("line")}LINE：{e(C["lineId"])}</li>')
+    if C.get('lineId'): rows.append(f'<li>{ic("line")}LINE ID：{e(C["lineId"])}</li>')
     if C.get('address'): rows.append(f'<li>{ic("pin")}{e(C["address"])}</li>')
     if C.get('hours'): rows.append(f'<li>{ic("list")}{e(C["hours"])}</li>')
     if C.get('taxId'): rows.append(f'<li>{ic("list")}統一編號：{e(C["taxId"])}</li>')
@@ -146,6 +168,16 @@ def footer():
     tno = C.get('mobile') or C.get('phone')
     mb_tel = (f'<a href="tel:{tel(tno)}">{ic("phone")}撥打電話</a>' if tno
               else f'<a href="/contact.html">{ic("list")}聯絡我們</a>')
+    if bar is not None:
+        ca = f' data-copy-text="{e(bar["copy"])}"' if bar.get('copy') else ''
+        mobile_bar = (f'<nav class="mobile-bar is-pd" aria-label="快速聯絡">\n'
+                      f'  <a class="mb-line" href="{e(line_href())}" data-line{ca}>{ic("line")}LINE 預約諮詢</a>\n'
+                      f'  {mb_tel}\n</nav>')
+    else:
+        mobile_bar = (f'<nav class="mobile-bar" aria-label="快速聯絡">\n'
+                      f'  <a class="mb-line" href="{e(line_href())}" data-line>{ic("line")}LINE 預約諮詢</a>\n'
+                      f'  <a href="/finder.html">{ic("list")}找方案</a>\n'
+                      f'  {mb_tel}\n</nav>')
     year = datetime.date.today().year
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
@@ -161,11 +193,7 @@ def footer():
   <div class="wrap footer-bottom"><span>© {year} {e(SITE["name"])}</span><span>產品規格依各品牌公開資料整理，實際以原廠為準。</span>
     <p class="footer-note">本站為{e(SITE["name"])}的商品展示與安裝服務網站，非各品牌原廠官網；商品名稱與商標屬各品牌所有。</p></div>
 </footer>
-<nav class="mobile-bar" aria-label="快速聯絡">
-  <a class="mb-line" href="{e(line_href())}" data-line>{ic("line")}LINE 預約諮詢</a>
-  <a href="/finder.html">{ic("list")}找方案</a>
-  {mb_tel}
-</nav>'''
+{mobile_bar}'''
 
 def jsonld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace('</', '<\\/') + '</script>'
@@ -220,7 +248,7 @@ def og_file(name):
     rel = f'assets/img/{name}'
     return rel if os.path.exists(os.path.join(ROOT, rel)) else None
 
-def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None, full_title=False, noindex=False, og_type='website', og_alt=None, lastmod=None):
+def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None, full_title=False, noindex=False, og_type='website', og_alt=None, lastmod=None, bar=None):
     """lastmod：只有確實知道內容更新日的頁面（知識文章）才傳入；其他頁 sitemap 省略 lastmod，不用 build 日期充數。"""
     t = title if full_title else f'{title}｜{SITE["short"]}・台南淨水工程'
     desc = desc.strip()
@@ -235,7 +263,8 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
     og_wh = img_size(og_image) if og_image else None
     og_extra = (f'\n  <meta property="og:image:width" content="{og_wh[0]}">\n  <meta property="og:image:height" content="{og_wh[1]}">' if og_wh else '')
     og_extra += f'\n  <meta property="og:image:alt" content="{e(og_alt or t)}">' if ogimg else ''
-    site_js = json.dumps({"lineId": C.get('lineId', ''), "lineUrl": C.get('lineUrl', ''), "version": V}, ensure_ascii=False)
+    # lineOa：只有官方帳號（@ID）才能用 oaMessage 預填訊息；個人 lineId 不可用來預填（會連到錯的帳號）
+    site_js = json.dumps({"lineId": C.get('lineId', ''), "lineOa": C.get('lineOa', ''), "lineUrl": C.get('lineUrl', ''), "version": V}, ensure_ascii=False)
     doc = f'''<!doctype html>
 <html lang="zh-Hant-TW">
 <head>
@@ -276,7 +305,7 @@ def page(path, title, desc, body, active='', crumbs=None, ld=None, og_image=None
 <main id="main">
 {body}
 </main>
-{footer()}
+{footer(bar)}
 <script src="{a("assets/js/site.js")}" defer></script>
 </body>
 </html>
@@ -397,7 +426,7 @@ def cta_band(title='不確定該選哪一種？先加 LINE 問問看', text='加
   <div class="cta-copy"><h2>{e(title)}</h2><p>{e(text)}</p></div>
   <ol class="cta-steps">{steps}</ol>
   <div class="cta-act">{qr}<div class="cta-actions"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line>{ic("line")}<span>LINE 預約諮詢</span></a>
-  {phone}{finder_link}</div></div>
+  {phone}{contact_meta()}{finder_link}</div></div>
 </div></section>'''
 
 def faq_html(items):
@@ -557,6 +586,23 @@ def build_home():
     finder_steps = ''.join(f'<li><span>{ic(i)}</span>{t}</li>' for i, t in (('house', '住宅型態'), ('drop', '最在意'), ('tag', '預算')))
     proc_html = process_items()
     trust = trust_section()
+    # 施工實績牆（負責人提供的實際安裝照）：由「為什麼選擇」區塊底部前移為獨立區塊，緊接服務項目與詢問按鈕之後
+    WALL = [
+        ('廚下淨水', 'wall-kitchen-ro-tank-v1.webp', '廚下淨水安裝實景，RO 主機、儲水桶、加熱器與檯面雙龍頭完整入鏡'),
+        ('全戶軟水', 'wall-aquaclio-clack-black-v1.webp', '黑色全戶軟水機安裝實景'),
+        ('全戶軟水', 'wall-aquaclio-white-bigblue-v1.webp', '白色全戶軟水機與藍色大胖全戶過濾安裝實景'),
+        ('廚下淨熱', 'wall-aq928-v1.webp', '廚下淨熱一體機安裝實景，主機與龍頭完整入鏡'),
+        ('廚下淨水', 'wall-kitchen-brita-rewatt-v1.webp', '廚下淨水雙機安裝實景，主機與檯面龍頭完整入鏡'),
+        ('廚下淨水', 'wall-kitchen-ro-v1.webp', '廚下淨水設備安裝實景'),
+        ('不鏽鋼全戶', 'wall-stainless-roof-v1.webp', '不鏽鋼全戶過濾安裝實景'),
+        ('加壓供水', 'wall-booster-pump-v1.webp', '加壓馬達與供水設備安裝實景'),
+        ('全戶軟水', 'wall-softener-yard-v1.webp', '全戶軟水安裝實景'),
+        ('全戶過濾', 'wall-bigblue-sunset-v1.webp', '屋頂大胖全戶過濾與加壓馬達安裝實景'),
+        ('前置過濾', 'wall-prefilter-gauge-v1.webp', '黑色前置過濾器、壓力表與配管安裝實景'),
+        ('全戶軟水', 'wall-softener-brick-v1.webp', '全戶軟水機安裝實景'),
+    ]
+    wall_html = '<div class="wall">' + ''.join(
+        f'<div class="ba-item"><span class="ba-tag">{e(t)}</span>{img_html("assets/img/" + f, alt)}</div>' for t, f, alt in WALL) + '</div>'
     body = f'''
 <section class="hero">
   <div class="wrap hero-grid">
@@ -592,6 +638,12 @@ def build_home():
 <section class="sec home-services"><div class="wrap">
   <div class="sec-head row"><div>{eyebrow("服務項目", "SERVICES")}<h2>安裝、清洗、保養一次到位</h2></div><a class="link" href="/services/">所有服務 {ic("arrow")}</a></div>
   <div class="s-grid">{"".join(service_card(s, ph=True) for s in SERVICES)}</div>
+  {ask_box('拍下家中設備，傳照片先問問', '先傳照片讓我們了解狀況，現場勘查報價確認才施工', meta=True)}
+</div></section>
+
+<section class="sec home-wall"><div class="wrap">
+  <div class="sec-head">{eyebrow("施工實績", "PROJECTS")}<h2>施工實績牆</h2><p>鴻達實際安裝與清洗成品，管路整齊、完工如圖。</p></div>
+  {wall_html}
 </div></section>
 
 <section class="sec sec-tint"><div class="wrap">
@@ -625,21 +677,6 @@ def build_home():
       <a class="link" href="/about.html">認識我們 {ic("arrow")}</a>
     </div>
     <div class="whys">{why_html}</div>
-  </div>
-<div class="wall-head"><h3>施工實績牆</h3><p>鴻達實際安裝與清洗成品，管路整齊、完工如圖。</p></div>
-  <div class="wall">
-    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-ro-tank-v1.webp', '廚下淨水安裝實景，RO 主機、儲水桶、加熱器與檯面雙龍頭完整入鏡')}</div>
-    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-clack-black-v1.webp', '黑色全戶軟水機安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-aquaclio-white-bigblue-v1.webp', '白色全戶軟水機與藍色大胖全戶過濾安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">廚下淨熱</span>{img_html('assets/img/wall-aq928-v1.webp', '廚下淨熱一體機安裝實景，主機與龍頭完整入鏡')}</div>
-    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-brita-rewatt-v1.webp', '廚下淨水雙機安裝實景，主機與檯面龍頭完整入鏡')}</div>
-    <div class="ba-item"><span class="ba-tag">廚下淨水</span>{img_html('assets/img/wall-kitchen-ro-v1.webp', '廚下淨水設備安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">不鏽鋼全戶</span>{img_html('assets/img/wall-stainless-roof-v1.webp', '不鏽鋼全戶過濾安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">加壓供水</span>{img_html('assets/img/wall-booster-pump-v1.webp', '加壓馬達與供水設備安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-yard-v1.webp', '全戶軟水安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">全戶過濾</span>{img_html('assets/img/wall-bigblue-sunset-v1.webp', '屋頂大胖全戶過濾與加壓馬達安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">前置過濾</span>{img_html('assets/img/wall-prefilter-gauge-v1.webp', '黑色前置過濾器、壓力表與配管安裝實景')}</div>
-    <div class="ba-item"><span class="ba-tag">全戶軟水</span>{img_html('assets/img/wall-softener-brick-v1.webp', '全戶軟水機安裝實景')}</div>
   </div>
   <div class="trust-brands"><h3>銷售品牌</h3><div class="brand-links">{brand_names}</div></div>
 </div></section>
@@ -719,23 +756,28 @@ def build_product(p):
     specs = ''.join(f'<tr><th>{e(k)}</th><td>{e(v)}</td></tr>' for k, v in p['specs'])
     points = ''.join(f'<li>{ic("check")}{e(x)}</li>' for x in p['points'])
     install = ''.join(f'<li>{e(x)}</li>' for x in c['install'])
+    # 私人 LINE 加好友連結無法預填訊息：點 LINE 按鈕時背景嘗試複製這段文字（site.js），另有「複製機型與詢問文字」按鈕
+    copy_txt = f'想詢問：{p["name"]}（型號 {p["model"]}）／需求：'
+    ask_label = 'LINE 詢價／預約安裝'
+    ask_fl = ask_box('濾心型號、更換時間或年度耗材費用不確定？傳機型問我們。', label=ask_label, copy=copy_txt)
     rel_block = ''
     if p.get('filterInfo'):
         rows = ''.join(f'<tr><td>{e(f["model"])}</td><td>{e(f["interval"])}</td></tr>' for f in p['filterInfo'])
         rel_block = f'''<section class="pd-sec"><h2>{ic("filter")}濾心與更換週期</h2>
   <div class="table-wrap"><table class="tbl"><thead><tr><th>濾心／說明</th><th>建議更換</th></tr></thead><tbody>{rows}</tbody></table></div>
-  <p class="note">更換週期依原廠說明，實際會受水質與用水量影響。年度耗材費用可加 LINE 詢問。</p></section>'''
+  <p class="note">更換週期依原廠說明，實際會受水質與用水量影響。年度耗材費用可加 LINE 詢問。</p>{ask_fl}</section>'''
     elif p['filters']:
         fl = [PBY[i] for i in p['filters'] if i in PBY]
         rows = ''.join(f'<tr><td><a href="/products/{f["id"]}.html">{e(f["name"])}</a></td><td>{e(f["model"])}</td><td>{e(f.get("interval") or "依原廠指示與用水量")}</td></tr>' for f in fl)
         rel_block = f'''<section class="pd-sec"><h2>{ic("filter")}對應濾心與更換週期</h2>
   <div class="table-wrap"><table class="tbl"><thead><tr><th>濾心</th><th>型號</th><th>建議更換</th></tr></thead><tbody>{rows}</tbody></table></div>
-  <p class="note">濾心費用與實際更換時間會依水質與用水量不同，購買前可加 LINE 詢問年度耗材費用。</p></section>'''
+  <p class="note">濾心費用與實際更換時間會依水質與用水量不同，購買前可加 LINE 詢問年度耗材費用。</p>{ask_fl}</section>'''
     elif p['fits']:
         ml = [PBY[i] for i in p['fits'] if i in PBY]
         iv = f'<p class="note">建議更換：{e(p.get("interval") or "依原廠指示")}。實際會受水質與用水量影響。</p>'
         rel_block = f'''<section class="pd-sec"><h2>{ic("ro")}適用機型</h2><ul class="fit-list">''' + ''.join(
-            f'<li><a href="/products/{m["id"]}.html">{e(m["name"])}</a></li>' for m in ml) + '</ul>' + iv + '</section>'
+            f'<li><a href="/products/{m["id"]}.html">{e(m["name"])}</a></li>' for m in ml) + '</ul>' + iv + ask_box(
+            '不確定這支濾心適不適合你家機型？拍下機身型號標籤傳 LINE 確認。', label=ask_label, copy=copy_txt) + '</section>'
     same = [x for x in PRODUCTS if x['cat'] == p['cat'] and x['id'] != p['id']][:4]
     series_block = ''
     if p.get('series'):
@@ -752,6 +794,10 @@ def build_product(p):
     if p['cat'] == 'drink': svc = next(s for s in SERVICES if s['slug'] == 'maintenance')
     if p['cat'] == 'combo': svc = next(s for s in SERVICES if s['slug'] == 'ro-install')
     line_txt = f'您好，我想詢問 {p["name"]}（{p["model"]}）的價格與安裝。'
+    tno = tel_no()
+    tel_btn = (f'<a class="btn btn-tel btn-lg" href="tel:{tel(tno)}" aria-label="撥打電話 {e(tno)}">{ic("phone")}<span>撥打電話</span></a>' if tno else '')
+    svc_link = f'<a class="link pd-svc" href="/services/{svc["slug"]}.html">看安裝服務流程 {ic("arrow")}</a>' if svc else ''
+    install_ask = ask_box('安裝條件不確定？拍下預計安裝的位置傳 LINE，先幫你看。', label=ask_label, copy=copy_txt)
     body = f'''<section class="pd wrap">
   <div class="pd-media">{img_html(p["image"], p["name"] + " 產品照片", "pd-img", lazy=False, priority=True)}</div>
   <div class="pd-info">
@@ -760,8 +806,11 @@ def build_product(p):
     <p class="pd-model">型號 {e(p["model"])}</p>
     <p class="pd-sum">{e(p["summary"])}</p>
     <div class="pd-price{"" if p.get("price") else " is-ask"}">{price_html(p, big=True)}<p>{e(install_note(p))}</p></div>
-    <div class="pd-cta"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{e(line_txt)}">{ic("line")}<span>LINE 詢價／預約安裝</span></a>
-    {f'<a class="btn btn-ghost btn-lg" href="/services/{svc["slug"]}.html">看安裝服務流程</a>' if svc else ''}</div>
+    <div class="pd-cta"><a class="btn btn-line btn-lg" href="{e(line_href())}" data-line data-line-text="{e(line_txt)}" data-copy-text="{e(copy_txt)}">{ic("line")}<span>LINE 詢價／預約安裝</span></a>
+    {tel_btn}</div>
+    <button type="button" class="btn-copy" data-copy-btn data-copy-text="{e(copy_txt)}" hidden>{ic("list")}<span>複製機型與詢問文字</span></button>
+    {contact_meta("pd-meta")}
+    {svc_link}
     <ul class="pd-points">{points}</ul>
     {'<a class="link pd-more" href="#intro">看完整產品介紹 ' + ic("arrow") + '</a>' if p.get('_gallery') else ''}
   </div>
@@ -769,7 +818,7 @@ def build_product(p):
 {gal}
 <div class="wrap pd-body">
   <section class="pd-sec"><h2>{ic("list")}產品規格</h2><div class="table-wrap"><table class="tbl spec"><tbody>{specs}</tbody></table></div>{src}</section>
-  <section class="pd-sec"><h2>{ic("house")}安裝前要確認</h2><ul class="install">{install}</ul><p class="note">以上為{e(c["short"])}的一般安裝條件，實際以現場評估為準。</p></section>
+  <section class="pd-sec"><h2>{ic("house")}安裝前要確認</h2><ul class="install">{install}</ul><p class="note">以上為{e(c["short"])}的一般安裝條件，實際以現場評估為準。</p>{install_ask}</section>
   {series_block}
   {rel_block}
 </div>
@@ -794,7 +843,7 @@ def build_product(p):
     if len(pdesc) < 60 and p.get('points'): pdesc += ' ' + p['points'][0].rstrip('。') + '。'
     page(f'/products/{p["id"]}.html', f'{ptitle}｜{SITE["short"]}', pdesc,
          body, active='/products/', crumbs=[('/products/', '品牌商品'), (cat_url(c['key']), c['short']), (None, p['model'])],
-         ld=ld, og_image=p['image'] or None, og_type='product', full_title=True)
+         ld=ld, og_image=p['image'] or None, og_type='product', full_title=True, bar={'copy': copy_txt})
 
 def build_category(c):
     items = [p for p in PRODUCTS if p['cat'] == c['key']]
@@ -1236,7 +1285,7 @@ def build_static():
          active='/faq.html', crumbs=[(None, '常見問題')], ld=faq_ld(SITE['faqs']))
 
     rows = []
-    if C.get('lineId') or C.get('lineUrl'): rows.append(f'<li>{ic("line")}<div><b>LINE</b><a href="{e(line_href())}" data-line>{e(C.get("lineId") or "加入 LINE 好友")}</a></div></li>')
+    if C.get('lineId') or C.get('lineUrl'): rows.append(f'<li>{ic("line")}<div><b>{"LINE ID" if C.get("lineId") else "LINE"}</b><a href="{e(line_href())}" data-line>{e(C.get("lineId") or "加入 LINE 好友")}</a></div></li>')
     if C.get('mobile'): rows.append(f'<li>{ic("phone")}<div><b>手機</b><a href="tel:{tel(C["mobile"])}">{e(C["mobile"])}</a></div></li>')
     if C.get('phone'): rows.append(f'<li>{ic("phone")}<div><b>電話</b><a href="tel:{tel(C["phone"])}">{e(C["phone"])}</a></div></li>')
     if C.get('address'): rows.append(f'<li>{ic("pin")}<div><b>地址</b><a href="https://www.google.com/maps/search/?api=1&amp;query={quote(C["address"])}" target="_blank" rel="noopener">{e(C["address"])}</a></div></li>')

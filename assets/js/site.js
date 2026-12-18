@@ -2,16 +2,75 @@
 (function () {
   var SITE = window.SITE || {};
 
-  /* LINE links: prefill message when an official account ID is set */
-  function lineLink(text) {
-    if (SITE.lineId) {
-      return 'https://line.me/R/oaMessage/' + encodeURIComponent(SITE.lineId) + '/?' + encodeURIComponent(text || '');
-    }
-    return SITE.lineUrl || '/contact.html';
+  /* LINE links: prefill message only for an official account (SITE.lineOa, "@xxx").
+     A personal lineId cannot use oaMessage, so links keep the add-friend URL from build.py. */
+  if (SITE.lineOa) {
+    document.querySelectorAll('[data-line-text]').forEach(function (el) {
+      el.href = 'https://line.me/R/oaMessage/' + encodeURIComponent(SITE.lineOa) + '/?' + encodeURIComponent(el.getAttribute('data-line-text') || '');
+    });
   }
-  document.querySelectorAll('[data-line-text]').forEach(function (el) {
-    if (SITE.lineId) el.href = lineLink(el.getAttribute('data-line-text'));
+
+  /* Copy inquiry text (product pages): LINE click copies in the background and never blocks the link;
+     the "複製機型與詢問文字" button copies on its own. Clipboard API first, textarea/execCommand fallback
+     for older browsers and in-app WebViews; failures are silent on LINE clicks. */
+  var toastEl, toastTimer;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
+  }
+  function legacyCopy(text) {
+    var prev = document.activeElement, ok = false, ta;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (x) {}
+      ok = document.execCommand('copy');
+    } catch (x) { ok = false; }
+    if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+    if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (x) {} }
+    return !!ok;
+  }
+  function copyText(text, done) {
+    var called = false;
+    function cb(ok) { if (!called) { called = true; done(ok); } }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(legacyCopy(text)); });
+        return;
+      }
+    } catch (x) {}
+    cb(legacyCopy(text));
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var link = t.closest('a[data-copy-text]');
+    if (link) {
+      /* do not preventDefault: LINE opens immediately; toast only when the copy actually succeeded */
+      copyText(link.getAttribute('data-copy-text') || '', function (ok) { if (ok) toast('已複製詢問文字，到 LINE 貼上即可詢問'); });
+      return;
+    }
+    var btn = t.closest('[data-copy-btn]');
+    if (btn) {
+      copyText(btn.getAttribute('data-copy-text') || '', function (ok) {
+        toast(ok ? '已複製，貼上即可詢問' : '這個瀏覽器無法自動複製，請直接在 LINE 告訴我們機型');
+      });
+    }
   });
+  document.querySelectorAll('[data-copy-btn]').forEach(function (b) { b.hidden = false; });
 
   /* mobile nav */
   var toggle = document.querySelector('.nav-toggle');
