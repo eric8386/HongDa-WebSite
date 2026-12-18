@@ -638,7 +638,7 @@ def build_home():
 <section class="sec home-services"><div class="wrap">
   <div class="sec-head row"><div>{eyebrow("服務項目", "SERVICES")}<h2>安裝、清洗、保養一次到位</h2></div><a class="link" href="/services/">所有服務 {ic("arrow")}</a></div>
   <div class="s-grid">{"".join(service_card(s, ph=True) for s in SERVICES)}</div>
-  {ask_box('拍下家中設備，傳照片先問問', '先傳櫥下或水塔照初估，報價確認才施工', meta=True)}
+  {ask_box('拍下家中設備，傳照片先問問', '先傳照片讓我們了解狀況，現場勘查報價確認才施工', meta=True)}
 </div></section>
 
 <section class="sec home-wall"><div class="wrap">
