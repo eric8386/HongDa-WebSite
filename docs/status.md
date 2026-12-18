@@ -1,28 +1,36 @@
-# 鴻達淨水網站改版狀態
+# 鴻達淨水網站交接狀態
 
-更新：2026-12-18
+更新：2026-12-18（交接給 Claude 閱讀確認；本文件一頁覆寫最新狀態，不寫價格數字／客戶資料／帳號資訊）
 
 ## 目前狀態
-- 正式站 hongda-tw.com 已上線 v2026.12.18-1732（2026-12-18 合併 design-update 803a36f 進 main，merge commit ef8d91a，合併前 main 6574237 為退回基準）：Claude 正式版內容（文章擴充、拿掉在地用詞、價格用詞修正、精選 JH-R3000 PLUS、finder 管委會建議）＋四方會議聯絡轉換改善，詢問卡副標「先傳照片讓我們了解狀況，現場勘查報價確認才施工」（負責人定版）；預覽 https://design-update.hongda-website.pages.dev
-- 維持 noindex（indexable=false）、robots 全擋，等負責人確認整站完成再開索引＋GSC 提交 sitemap
-- 改版完成：階段 1–6、14 篇文章專屬封面、logo／favicon、六服務頁介紹、OG 分享圖、美編精進、架構／SEO 整理、真實施工照與首頁施工實績牆 12 格（負責人逐格定版）、關於頁專業訓練與工具與備料
-- 價格含標準安裝、網站標「官方售價」（牌價，實際價格以 LINE 報價為準）；LINE 維持私人加好友、不開官方帳號（負責人決定）
-- tools/check_site.py：11 PASS／1 WARN／0 FAIL（WARN 為介紹長圖超過 200KB，延後評估）
+- 正式站 hongda-tw.com：v2026.12.18-1732，已合併上線。design-update 803a36f 合併進 main，merge commit ef8d91a，合併前 main 6574237 為退回基準（有問題退回該版，不 force push）。
+- 預覽站：https://design-update.hongda-website.pages.dev（push design-update 後自動部署，目視前等部署完成）。
+- 維持 noindex（indexable=false）、robots 全擋。等負責人確認整站完成，才開索引＋GSC＋GA4，未經同意不開。
+- tools/check_site.py：11 PASS／1 WARN／0 FAIL（WARN 為 123 張介紹長圖 >200KB，延後評估）。
+- 價格含標準安裝、網站標「官方售價」（牌價，實際價格以 LINE 報價為準）；LINE 維持私人加好友、不開官方帳號（負責人決定，不要再推）。
 
-## 工具分工（詳見 docs/workflow.md）
-- Muse 總指揮兼最終審查；Claude Code 架構／程式碼／SEO；Codex 生圖與版面；Antigravity（Gemini）2026-12-17 登入上線，負責設計討論與第三方意見，只在重要議題邀請
-- 省額度模式：小事 Muse 直接做、派工只派一個、雙邊審查只用於大事
-- Codex／Claude Code／Antigravity 只改檔案不 commit／push，Muse 審查後統一提交 design-update
-- 派工權限模板（2026-12-18 拍板）：Codex 固定 `--sandbox workspace-write`＋`approval_policy=never`、子代理維持預設；Claude Code 不用 bypassPermissions、disallowedTools 禁 git commit／push、派工指示忽略 CLAUDE.md 提交步驟（CLAUDE.md 不改）、Agent teams 維持停用；GitHub 分支保護維持現狀
-- 工具版本基準（2026-12-18）：Antigravity 1.5.32→1.6.0（自動更新）；Codex 0.177.4；Claude Code 2.1.346。之後版本更新在此記一行變化
+## 本次合併內容（兩邊都保留、未覆蓋）
+- Claude 那邊推上 main 的內容已保留：13 篇文章擴充、拿掉「在地」用詞（知識分類「台南用水」）、價格用詞修正、精選 JH-R3000 PLUS、finder 公寓共用水塔改管委會建議。
+- 四方測試會議（聯絡轉換，2026-12-18）改善：首頁服務項目下詢問卡（副標負責人定版「先傳照片讓我們了解狀況，現場勘查報價確認才施工」）、施工實績牆前移至產品分類前、商品頁售價下 LINE／撥打電話並列＋營業時間與 LINE ID 顯示、「複製機型與詢問文字」＋一鍵開 LINE 背景複製（失敗不擋）、安裝確認與濾心表下詢問按鈕、頁首電話 900px 以上顯示完整號碼、手機底欄 14px 且商品頁底欄 LINE／電話六四分（首頁底欄維持三顆，負責人決定）、營業時間孤字換行已修。
+- 會議共識第 7 項 GA4 流量統計等開放索引再做（負責人決定；看流量與熱門頁面，不做 LINE／電話點擊追蹤）。
+- 既有完成：階段 1–6、14 篇文章專屬封面、logo／favicon、六服務頁介紹、OG 分享圖、美編精進、架構／SEO 整理、真實施工照與首頁實績牆 12 格（負責人逐格定版）、關於頁專業訓練與工具與備料。
 
-## 待負責人決定／下一步
-- 四方會議共識（聯絡轉換）第 1、2、3、4、5、6、8 項已實作上預覽（2026-12-18，v2026.12.18-1445）：詢問入口、商品頁 LINE／電話並列、LINE 背景複製機型文字、營業時間與 LINE ID 顯示、頁首電話 900px 門檻、手機底欄 14px 與商品頁六四分、實績牆前移；負責人決定首頁底欄維持三顆、商品頁營業時間孤字換行已修（營業時間／非時段可留 LINE／LINE ID 分段不斷詞），負責人已同意並於 2026-12-18 合併上正式站 v2026.12.18-1732
-- 第 7 項 GA4 流量統計等開放索引再做（負責人決定；重點是流量與熱門頁面，非點擊追蹤）
-- 推廣引流順序待選（負責人表示暫時不拍 Reels）：開索引＋GSC／Google 商家檔案／圖文貼文與在地社團／舊客連結，尚未選擇，未經同意不開索引、不建商家檔案
-- 法規宣稱可疑處延後處理；內部文件移私有 repo 待負責人建 repo 並給權限
-- 介紹長圖評估、分類比較表延後；證書合照旁人露臉是否介意上網站待確認
-- Antigravity 內建 swarm 外掛與 skills：負責人決定先不關、維持現狀不逐項停用；派工時指示它不要使用 swarm 模式與 run-workflow（已寫入 workflow.md），用途／停用方式／影響已查證回報
+## main 同步原則（負責人定）
+合併前先同步 main 到 design-update：價格／規格／價格用詞以 main 為準，版面／圖片／CSS 以 design-update 為準；非價格規格衝突列出由負責人決定；同步後列變動清單、預覽抽查、負責人確認前不合併 main。本次即照此執行（main 已前進時停下同步，未直接覆蓋）。
+
+## 待定事項（等負責人決定，不要自行啟動）
+1. 開索引＋GSC＋GA4：等負責人確認整站完成。開索引前檢查清單在 workspace/proactivity/2026-12-18-hongda-launch/開索引前檢查清單.md，要點：sitemap 125 網址與 canonical 已就緒、indexable 改 true 自動拿掉 noindex 並改 robots Allow；check_site.py 第 7 項防誤公開硬守門，開索引那批要同步改成公開模式檢查（AGENTS.md／CLAUDE.md 的 noindex 條文不自行改）；GA4 評估 ID 與 Search Console 驗證需負責人自己的 Google 帳號，無法代辦，順序先埋 GA4＋放 GSC 驗證檔、再開索引合併、最後提交 sitemap。
+2. 推廣方式待選：負責人暫時不拍 Reels；開索引＋GSC、Google 商家檔案、圖文貼文與台南在地社團、LINE 舊客與代理商連結，尚未選擇。未經同意不建商家檔案、不開始推廣。
+3. 證書合照旁人露臉已上正式站，對方是否介意尚未確認（開索引後 Google 圖片也搜得到，建議公開前確認；不要自行下架）。
+4. 延後清單：法規宣稱可疑處、內部文件移私有 repo（待負責人建 repo＋給權限）、介紹長圖評估、分類比較表。
+5. 未實測：1101–1280px 中間寬度頁首擠壓、剪貼簿背景複製各 WebView 成功率。
+
+## 派工治理與會議室
+- 分工詳見 docs/workflow.md：Muse 統籌審查統一提交；Claude Code 架構／程式／SEO（先方案後實作）；Codex 生圖與版面；Antigravity（Gemini）設計討論與第三方意見、重要議題才邀請。三者只改檔案不 commit／push。
+- 省額度：小事 Muse 直接做、派工只派一個、雙邊審查只用於大事。
+- 派工模板（2026-12-18 拍板）：Codex `--sandbox workspace-write`＋`approval_policy=never`、子代理預設；Claude Code 不用 bypassPermissions、disallowedTools 禁 git commit／push、design-update 工作忽略 CLAUDE.md 提交步驟（CLAUDE.md／AGENTS.md 不改）、Agent teams 停用；Antigravity 禁用 swarm 與 run-workflow（外掛維持現狀不關）；GitHub 分支保護維持現狀。
+- AI 會議室五席顯示名稱（只是標籤，派工照負責人命令、不受名稱限制）：Muse 統籌・派工／Claude 程式・架構／Gemini 分析・評論／Codex 美編・複查／負責人 旁聽・拍板。開會發言、結論、分歧、待拍板同步寫入會議室。
+- 工具版本基準（2026-12-18）：Antigravity 1.6.0、Codex 0.177.4、Claude Code 2.1.346；版本更新在此記一行。
 
 ## 約束
-只改 design-update、不自行合併 main、不 force push、AGENTS.md 不改；合併／上線／刪檔／付費先問負責人；產品功效／認證／檢驗數據只用負責人提供資料；實拍不加日期戳與情境示意角標，AI 情境圖加角標。
+只改 design-update、不直接改 main、不自行合併、不 force push、不刪分支／repo；合併／上線／刪檔／付費先問負責人；產品功效／認證／檢驗數據只用負責人提供資料；實拍不加日期戳與情境示意角標、AI 情境圖加角標；回報前實際目視預覽（含手機寬度），沒驗到的明說。
