@@ -628,7 +628,7 @@ def build_home():
 </div></section>
 
 <section class="sec sec-flow"><div class="wrap">
-  <div class="sec-head">{eyebrow("全屋用水路徑", "WATER PATH")}<h2>水從水塔流到你的杯子，每一段都需要照顧</h2><p>點選每個階段，看看可以怎麼改善。</p></div>
+  <div class="sec-head">{eyebrow("全屋用水路徑", "WATER PATH")}<h2><span class="phr">水從水塔</span><span class="phr">流到你的杯子，</span><span class="phr">每一段都需要照顧</span></h2><p>點選每個階段，看看可以怎麼改善。</p></div>
   <div class="flow" data-flow-root>
     <ol class="flow-track">{nodes}</ol>
     <div class="flow-detail" aria-live="polite"></div>
