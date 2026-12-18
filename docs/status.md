@@ -13,6 +13,7 @@
 - Muse 總指揮兼最終審查；Claude Code 架構／程式碼／SEO；Codex 生圖與版面；Antigravity（Gemini）2026-12-17 登入上線，負責設計討論與第三方意見，只在重要議題邀請
 - 省額度模式：小事 Muse 直接做、派工只派一個、雙邊審查只用於大事
 - Codex／Claude Code／Antigravity 只改檔案不 commit／push，Muse 審查後統一提交 design-update
+- 派工權限模板（2026-12-18 拍板）：Codex 固定 `--sandbox workspace-write`＋`approval_policy=never`、子代理維持預設；Claude Code 不用 bypassPermissions、disallowedTools 禁 git commit／push、派工指示忽略 CLAUDE.md 提交步驟（CLAUDE.md 不改）、Agent teams 維持停用；GitHub 分支保護維持現狀
 - 工具版本基準（2026-12-18）：Antigravity 1.5.32→1.6.0（自動更新）；Codex 0.177.4；Claude Code 2.1.346。之後版本更新在此記一行變化
 
 ## 待負責人決定／下一步

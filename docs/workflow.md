@@ -16,6 +16,12 @@
 - 派工只給相關檔案與必要背景，不給全站內容。
 - 雙邊審查只用於合併前審查、重要方案等大事；Antigravity（Gemini）也只在這類重要議題才邀請。
 
+## 派工權限模板（2026-12-18 負責人拍板）
+
+- **Codex**：派工固定 `--sandbox workspace-write` 加 `approval_policy=never`（`.git` 唯讀、物理上不能 commit／push，不靠自律）；子代理維持預設、不關閉。
+- **Claude Code**：派工不用 bypassPermissions，加 disallowedTools 禁止 `git commit` 與 `git push`；派工指示明確說明：在 design-update 工作時忽略 CLAUDE.md 的提交步驟（CLAUDE.md 是原本維護 main 的 Claude 正常流程、不修改），只改檔案，由 Muse 統一提交。Agent teams 維持停用。
+- **GitHub 分支保護**：維持現狀、不更改。
+
 ## 審查與退回
 
 - 每份產出都由 Muse 對照驗收標準檢查，不合格就附具體修改意見退回，最多退回 2 次。
