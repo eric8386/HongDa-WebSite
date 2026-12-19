@@ -92,6 +92,8 @@ def install_note(p):
             return '此為濾心本身的官方售價；需要到府更換，可加 LINE 諮詢。'
         return '價格請洽詢；需要到府更換，可加 LINE 諮詢。'
     extra = '現場管路或施工條件特殊、需要加項時，會在現場實地勘查後先說明並另行報價，確認後才施工。'
+    if p.get('price') and p.get('brand') == 'iSpring':
+        return '設備售價含標準安裝；' + extra
     if p.get('price'):
         return '設備售價含標準安裝（價格依原廠官方通路公告）；' + extra
     return '報價含標準安裝；' + extra
@@ -190,8 +192,8 @@ def footer(bar=None):
     <div><h2>產品分類</h2><ul>{cats}</ul></div>
     <div><h2>聯絡資訊</h2><ul class="contact-list">{"".join(rows)}</ul></div>
   </div>
-  <div class="wrap footer-bottom"><span>© {year} {e(SITE["name"])}</span><span>產品規格依各品牌公開資料整理，實際以原廠為準。</span>
-    <p class="footer-note">本站為{e(SITE["name"])}的商品展示與安裝服務網站，非各品牌原廠官網；商品名稱與商標屬各品牌所有。</p></div>
+  <div class="wrap footer-bottom"><span>© {year} {e(SITE["name"])}</span><span>產品規格依各品牌公開資料整理，實際以品牌公開資料為準。</span>
+    <p class="footer-note">本站為{e(SITE["name"])}的商品展示與安裝服務網站，非各品牌官方網站；商品名稱與商標屬各品牌所有。</p></div>
 </footer>
 {mobile_bar}'''
 
@@ -765,7 +767,7 @@ def build_product(p):
         rows = ''.join(f'<tr><td>{e(f["model"])}</td><td>{e(f["interval"])}</td></tr>' for f in p['filterInfo'])
         rel_block = f'''<section class="pd-sec"><h2>{ic("filter")}濾心與更換週期</h2>
   <div class="table-wrap"><table class="tbl"><thead><tr><th>濾心／說明</th><th>建議更換</th></tr></thead><tbody>{rows}</tbody></table></div>
-  <p class="note">更換週期依原廠說明，實際會受水質與用水量影響。年度耗材費用可加 LINE 詢問。</p>{ask_fl}</section>'''
+  <p class="note">{'更換週期依水質與用水量評估' if p.get('brand') == 'iSpring' else '更換週期依原廠說明，實際會受水質與用水量影響'}。年度耗材費用可加 LINE 詢問。</p>{ask_fl}</section>'''
     elif p['filters']:
         fl = [PBY[i] for i in p['filters'] if i in PBY]
         rows = ''.join(f'<tr><td><a href="/products/{f["id"]}.html">{e(f["name"])}</a></td><td>{e(f["model"])}</td><td>{e(f.get("interval") or "依原廠指示與用水量")}</td></tr>' for f in fl)
@@ -1134,7 +1136,7 @@ def build_brands():
         site_link = f'<a class="btn btn-ghost" href="{e(b["site"])}" target="_blank" rel="noopener">品牌官網</a>' if b.get('site') else ''
         ask = f'您好，我想詢問 {b["name"]} 的產品與安裝。'
         body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">品牌介紹</span><h1>{e(b["name"])}</h1>'
-                f'<p>{e(b.get("desc", ""))}</p><p class="note">本站共整理 {len(items)} 項 {e(b["name"])} 產品，規格依原廠公開資料，實際以原廠為準。</p>'
+                f'<p>{e(b.get("desc", ""))}</p><p class="note">本站共整理 {len(items)} 項 {e(b["name"])} 產品，{'規格依公開資料整理，實際以現場評估為準' if b['key'] == 'iSpring' else '規格依原廠公開資料，實際以原廠為準'}。</p>'
                 f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{e(ask)}">{ic("line")}<span>LINE 詢問 {e(b["name"])}</span></a>{site_link}</div>'
                 f'</div></section>{groups}'
                 f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head"><h2>其他品牌</h2></div><div class="brand-links">{others}</div></div></section>'

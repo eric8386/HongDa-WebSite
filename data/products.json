@@ -2997,25 +2997,25 @@
   {
     "id": "ispring-hongwei-20pp-cto",
     "brand": "iSpring",
-    "brandName": "iSpring 自有品牌",
+    "brandName": "iSpring",
     "model": "20吋雙道大胖",
     "name": "iSpring 鴻維 20英吋雙道大胖水塔過濾器（5微米 PP＋CTO）",
     "cat": "whole",
     "sub": "pre",
     "label": "水塔過濾",
     "image": "assets/catalog/official/ispring-hongwei-20pp-cto.jpg",
-    "summary": "鴻達自有品牌 iSpring 雙道大胖水塔過濾器，灰色瓶身配不鏽鋼支架，第一道鴻維 20英吋 5微米 PP、第二道 CTO 活性碳。",
+    "summary": "iSpring 雙道大胖水塔過濾器，灰色瓶身配不鏽鋼支架，第一道鴻維 20英吋 5微米 PP、第二道 CTO 活性碳。",
     "points": [
-      "自有品牌 iSpring，灰色瓶身＋不鏽鋼支架，與市面藍色瓶身公版區隔",
+      "灰色瓶身＋不鏽鋼支架，與市面藍色瓶身公版區隔",
       "第一道鴻維 20英吋 5微米 PP 棉質濾心，攔截泥沙與懸浮雜質",
-      "第二道 CTO 壓縮活性碳濾心（與水易購 20吋 CTO 同款）",
+      "第二道 CTO 壓縮活性碳濾心",
       "鴻維 PP 濾心通過美國 NSF-42 認證，台灣製造",
       "裝在水塔前或全戶進水端，保護後端用水設備"
     ],
     "specs": [
       [
         "品牌",
-        "iSpring（鴻達自有品牌）"
+        "iSpring"
       ],
       [
         "型式",
@@ -3047,7 +3047,7 @@
       ]
     ],
     "price": 12000,
-    "priceNote": "官方售價",
+    "priceNote": "含標準安裝",
     "filters": [],
     "fits": [],
     "filterInfo": [
@@ -3057,7 +3057,7 @@
       }
     ],
     "source": "",
-    "sourceText": "鴻達淨水自有品牌 iSpring"
+    "sourceText": "iSpring"
   },
   {
     "id": "everpoll-fh-200",
