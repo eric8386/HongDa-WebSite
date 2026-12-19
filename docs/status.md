@@ -1,9 +1,10 @@
 # 鴻達淨水網站交接狀態
 
-更新：2026-12-18（交接給 Claude 閱讀確認；本文件一頁覆寫最新狀態，不寫價格數字／客戶資料／帳號資訊）
+更新：2026-12-19（新增 iSpring 自有品牌雙道大胖商品上預覽、未合併 main；本文件一頁覆寫最新狀態，不寫價格數字／客戶資料／帳號資訊）
 
 ## 目前狀態
 - 正式站 hongda-tw.com：v2026.12.18-1732，已合併上線。design-update 803a36f 合併進 main，merge commit ef8d91a，合併前 main 6574237 為退回基準（有問題退回該版，不 force push）。
+- 預覽新增商品：iSpring 鴻維 20英吋雙道大胖水塔過濾器（5微米 PP＋CTO，灰瓶不鏽鋼架，負責人自有品牌請工廠製作），全戶淨水前置分類，官方售價標示含標準安裝，照片為負責人實拍裁切。等負責人確認後再合併 main。
 - 預覽站：https://design-update.hongda-website.pages.dev（push design-update 後自動部署，目視前等部署完成）。
 - 維持 noindex（indexable=false）、robots 全擋。等負責人確認整站完成，才開索引＋GSC＋GA4，未經同意不開。
 - tools/check_site.py：11 PASS／1 WARN／0 FAIL（WARN 為 123 張介紹長圖 >200KB，延後評估）。
