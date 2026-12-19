@@ -19,6 +19,8 @@
 ## main 同步原則（負責人定）
 合併前先同步 main 到 design-update：價格／規格／價格用詞以 main 為準，版面／圖片／CSS 以 design-update 為準；非價格規格衝突列出由負責人決定；同步後列變動清單、預覽抽查、負責人確認前不合併 main。本次即照此執行（main 已前進時停下同步，未直接覆蓋）。
 
+- 預覽待合併：三新商品標題斷行修正（build.py title_phr 詞組保護：數字+單位、活性碳等不拆行），負責人同意先預覽目視、再決定合併，未合併 main。
+
 ## 待定事項（等負責人決定，不要自行啟動）
 1. 開索引＋GSC＋GA4：等負責人確認整站完成。開索引前檢查清單在 workspace/proactivity/2026-12-18-hongda-launch/開索引前檢查清單.md，要點：sitemap 125 網址與 canonical 已就緒、indexable 改 true 自動拿掉 noindex 並改 robots Allow；check_site.py 第 7 項防誤公開硬守門，開索引那批要同步改成公開模式檢查（AGENTS.md／CLAUDE.md 的 noindex 條文不自行改）；GA4 評估 ID 與 Search Console 驗證需負責人自己的 Google 帳號，無法代辦，順序先埋 GA4＋放 GSC 驗證檔、再開索引合併、最後提交 sitemap。
 2. 推廣方式待選：負責人暫時不拍 Reels；開索引＋GSC、Google 商家檔案、圖文貼文與台南在地社團、LINE 舊客與代理商連結，尚未選擇。未經同意不建商家檔案、不開始推廣。
