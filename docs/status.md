@@ -3,7 +3,7 @@
 更新：2026-12-19（iSpring 雙道大胖商品上預覽，依負責人指示修正用詞、兩道皆 20英吋規格補正、商品圖由 Codex 重做去背白底（負責人退回前版）、介紹文加長，並套用 Gemini 第一批文案修正：價格備註改實際價格以 LINE 報價為準、摘要先講痛點、賣點精簡、地下水加勘查備註；缺的主機尺寸／口徑／水壓／保固等規格等負責人提供；新增兩支對應濾心商品（鴻維 PP 與 CTO）進濾心專區並與主機串連，濾心圖由 Codex 生成白底圖（CTO 依負責人更正為淺灰白網紋、白端蓋、無貼標品牌字；PP 用負責人提供實圖由 Codex 去背白底、保留 Filtteck 貼標、移除通路 logo 與藍背景），未合併 main；本文件一頁覆寫最新狀態，不寫價格數字／客戶資料／帳號資訊）
 
 ## 目前狀態
-- 正式站 hongda-tw.com：v2026.12.18-1732，已合併上線。design-update 803a36f 合併進 main，merge commit ef8d91a，合併前 main 6574237 為退回基準（有問題退回該版，不 force push）。
+- 正式站 hongda-tw.com：v2026.12.19-1958，2026-12-19 已合併上線。design-update 93d8cb7 合併進 main，merge commit b4b1b9c，合併前 main d4a0af6（v2026.12.18-1938，首頁標題斷行修正，已同步進 design）為退回基準（有問題退回該版，不 force push）。Claude 上站前檢查無衝突、check 11/1/0；正式站驗證三商品頁 200、noindex/robots 維持。
 - 預覽新增商品：iSpring 鴻維 20英吋雙道大胖水塔過濾器（5微米 PP＋CTO，灰瓶不鏽鋼架），全戶淨水前置分類，官方售價標示含標準安裝，照片為負責人實拍、Codex 重做去背白底版（邊緣乾淨無殘邊），兩道皆 20英吋（第一道鴻維 5微米 PP、第二道 CTO）。用詞依負責人指示：商品頁不出現「原廠」、不強調自有品牌、不提其他通路同款，「官方售價」只標示一處。負責人 2026-12-19 19:55 指示交接 Claude 處理上站（合併 design-update 進 main），本次已授權合併。
 - 預覽站：https://design-update.hongda-website.pages.dev（push design-update 後自動部署，目視前等部署完成）。
 - 維持 noindex（indexable=false）、robots 全擋。等負責人確認整站完成，才開索引＋GSC＋GA4，未經同意不開。
