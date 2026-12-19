@@ -4,7 +4,7 @@
 
 ## 目前狀態
 - 正式站 hongda-tw.com：v2026.12.18-1732，已合併上線。design-update 803a36f 合併進 main，merge commit ef8d91a，合併前 main 6574237 為退回基準（有問題退回該版，不 force push）。
-- 預覽新增商品：iSpring 鴻維 20英吋雙道大胖水塔過濾器（5微米 PP＋CTO，灰瓶不鏽鋼架），全戶淨水前置分類，官方售價標示含標準安裝，照片為負責人實拍、Codex 重做去背白底版（邊緣乾淨無殘邊），兩道皆 20英吋（第一道鴻維 5微米 PP、第二道 CTO）。用詞依負責人指示：商品頁不出現「原廠」、不強調自有品牌、不提其他通路同款，「官方售價」只標示一處。等負責人確認後再合併 main。
+- 預覽新增商品：iSpring 鴻維 20英吋雙道大胖水塔過濾器（5微米 PP＋CTO，灰瓶不鏽鋼架），全戶淨水前置分類，官方售價標示含標準安裝，照片為負責人實拍、Codex 重做去背白底版（邊緣乾淨無殘邊），兩道皆 20英吋（第一道鴻維 5微米 PP、第二道 CTO）。用詞依負責人指示：商品頁不出現「原廠」、不強調自有品牌、不提其他通路同款，「官方售價」只標示一處。負責人 2026-12-19 19:55 指示交接 Claude 處理上站（合併 design-update 進 main），本次已授權合併。
 - 預覽站：https://design-update.hongda-website.pages.dev（push design-update 後自動部署，目視前等部署完成）。
 - 維持 noindex（indexable=false）、robots 全擋。等負責人確認整站完成，才開索引＋GSC＋GA4，未經同意不開。
 - tools/check_site.py：11 PASS／1 WARN／0 FAIL（WARN 為 123 張介紹長圖 >200KB，延後評估）。
@@ -29,9 +29,11 @@
 ## 派工治理與會議室
 - 分工詳見 docs/workflow.md：Muse 統籌審查統一提交；Claude Code 架構／程式／SEO（先方案後實作）；Codex 生圖與版面；Antigravity（Gemini）設計討論與第三方意見、重要議題才邀請。三者只改檔案不 commit／push。
 - 省額度：小事 Muse 直接做、派工只派一個、雙邊審查只用於大事。
+- 圖片類全交 Codex 處理，Muse 不自己做圖、只審查（負責人 2026-12-19 重申）。
+- 只有開會才同步 AI 會議室，一般派工不同步（負責人 2026-12-19 定）。
 - 派工模板（2026-12-18 拍板）：Codex `--sandbox workspace-write`＋`approval_policy=never`、子代理預設；Claude Code 不用 bypassPermissions、disallowedTools 禁 git commit／push、design-update 工作忽略 CLAUDE.md 提交步驟（CLAUDE.md／AGENTS.md 不改）、Agent teams 停用；Antigravity 禁用 swarm 與 run-workflow（外掛維持現狀不關）；GitHub 分支保護維持現狀。
 - AI 會議室五席顯示名稱（只是標籤，派工照負責人命令、不受名稱限制）：Muse 統籌・派工／Claude 程式・架構／Gemini 分析・評論／Codex 美編・複查／負責人 旁聽・拍板。開會發言、結論、分歧、待拍板同步寫入會議室。
 - 工具版本基準（2026-12-18）：Antigravity 1.6.0、Codex 0.177.4、Claude Code 2.1.346；版本更新在此記一行。
 
 ## 約束
-只改 design-update、不直接改 main、不自行合併、不 force push、不刪分支／repo；合併／上線／刪檔／付費先問負責人；產品功效／認證／檢驗數據只用負責人提供資料；實拍不加日期戳與情境示意角標、AI 情境圖加角標；回報前實際目視預覽（含手機寬度），沒驗到的明說。
+只改 design-update、不直接改 main、未經負責人同意不合併（本次上站已授權）、不 force push、不刪分支／repo；合併／上線／刪檔／付費先問負責人；產品功效／認證／檢驗數據只用負責人提供資料；實拍不加日期戳與情境示意角標、AI 情境圖加角標；回報前實際目視預覽（含手機寬度），沒驗到的明說。
