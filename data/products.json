@@ -3053,12 +3053,19 @@
     ],
     "price": 12000,
     "priceNote": "實際價格以 LINE 報價為準",
-    "filters": [],
+    "filters": [
+      "hongwei-pp-20-5um",
+      "bigblue-cto-20"
+    ],
     "fits": [],
     "filterInfo": [
       {
-        "model": "第一道鴻維 20英吋 5微米 PP＋第二道 20英吋 CTO",
-        "interval": "依水質與用水量評估更換；水質較差或用水量大的家庭建議提早更換"
+        "model": "第一道鴻維 20英吋 5微米 PP 棉質濾心",
+        "interval": "依水質與用水量評估更換"
+      },
+      {
+        "model": "第二道 20英吋 CTO 壓縮活性碳濾心",
+        "interval": "依水質與用水量評估更換"
       }
     ],
     "source": "",
@@ -5002,5 +5009,97 @@
     ],
     "source": "https://www.documents.philips.com/assets/20250820/ac18a2e1c2bd4cf7b4e3b33f00e7a15d.pdf",
     "sourceText": "飛利浦 AUT7005/96 官方規格書"
+  },
+  {
+    "id": "hongwei-pp-20-5um",
+    "brand": "HONGWEI",
+    "brandName": "鴻維",
+    "model": "20英吋大胖 5微米",
+    "name": "鴻維 PP 棉質濾心 大胖 20英吋 5微米 NSF認證 台灣製",
+    "cat": "filter",
+    "label": "20英吋大胖 PP",
+    "image": "assets/catalog/official/hongwei-pp-20-5um.jpg",
+    "summary": "全戶過濾第一道常用的 PP 棉質濾心，先攔下泥沙、鐵鏽、毛髮等懸浮雜質，保護後端濾心與用水設備。台灣製造，通過美國 NSF-42 認證。",
+    "points": [
+      "納污量大，攔截率高，適合水塔與全戶進水前置過濾",
+      "5 微米孔徑，先攔下泥沙、鐵鏽、毛髮等懸浮雜質",
+      "台灣製造，通過美國 NSF-42 認證",
+      "20英吋大胖通用規格，適用雙道大胖水塔過濾器第一道"
+    ],
+    "specs": [
+      [
+        "品牌",
+        "鴻維"
+      ],
+      [
+        "型式",
+        "20英吋大胖 PP 棉質濾心"
+      ],
+      [
+        "過濾孔徑",
+        "5 微米"
+      ],
+      [
+        "材質",
+        "聚丙烯（PP）"
+      ],
+      [
+        "認證",
+        "美國 NSF-42"
+      ],
+      [
+        "產地",
+        "台灣"
+      ]
+    ],
+    "price": 500,
+    "priceNote": "實際價格以 LINE 報價為準",
+    "interval": "依水質與用水量評估更換",
+    "filters": [],
+    "fits": [
+      "ispring-hongwei-20pp-cto"
+    ],
+    "source": "",
+    "sourceText": "鴻維"
+  },
+  {
+    "id": "bigblue-cto-20",
+    "brand": "iSpring",
+    "brandName": "iSpring",
+    "model": "20英吋大胖 CTO",
+    "name": "大胖 CTO 壓縮活性碳濾心 20英吋",
+    "cat": "filter",
+    "label": "20英吋大胖 CTO",
+    "image": "assets/catalog/official/bigblue-cto-20.jpg",
+    "summary": "全戶過濾第二道常用的 CTO 壓縮活性碳濾心，去除餘氯、消毒水味與異味，讓全戶用水使用更安心。",
+    "points": [
+      "椰殼壓縮活性碳，吸附餘氯、消毒水味與異味",
+      "20英吋大胖規格，適用雙道大胖水塔過濾器第二道",
+      "與第一道 PP 濾心搭配，先攔雜質再除氯味",
+      "更換週期依水質與用水量評估"
+    ],
+    "specs": [
+      [
+        "型式",
+        "20英吋大胖 CTO 壓縮活性碳濾心"
+      ],
+      [
+        "濾材",
+        "椰殼壓縮活性碳"
+      ],
+      [
+        "適用",
+        "雙道大胖水塔過濾器第二道"
+      ]
+    ],
+    "price": 1200,
+    "priceNote": "實際價格以 LINE 報價為準",
+    "interval": "依水質與用水量評估更換",
+    "filters": [],
+    "fits": [
+      "ispring-hongwei-20pp-cto"
+    ],
+    "source": "",
+    "sourceText": "iSpring"
   }
 ]
