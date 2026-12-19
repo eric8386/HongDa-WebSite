@@ -4,7 +4,7 @@
 用法：python3 tools/build.py   （通常由 scripts/bump-version.sh 呼叫）
 日常更新只需要修改 data/ 內的 JSON，再重新產生即可。
 """
-import json, os, html, shutil, datetime
+import json, os, html, shutil, datetime, re
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +43,12 @@ DEFAULT_OG = 'assets/img/og-image-v1.jpg'
 
 def e(s):
     return html.escape(str(s if s is not None else ''), quote=True)
+
+def title_phr(s):
+    """商品標題詞組保護：數字+單位與關鍵詞不拆行（.phr inline-block）。"""
+    esc = e(s)
+    pat = r'(\d+(?:\.\d+)?\s*(?:英吋|微米|吋|公升|公斤|年)|壓縮活性碳|活性碳|雙道大胖|水塔過濾器|棉質濾心|第一道|第二道|大胖)'
+    return re.sub(pat, r'<span class="phr">\1</span>', esc)
 
 def a(path):
     """Versioned asset URL (no-cache by URL)."""
@@ -804,7 +810,7 @@ def build_product(p):
   <div class="pd-media">{img_html(p["image"], p["name"] + " 產品照片", "pd-img", lazy=False, priority=True)}</div>
   <div class="pd-info">
     <div class="pd-tags"><a class="chip" href="{cat_url(c["key"])}">{e(c["short"])}</a>{f'<a class="chip" href="{cat_url(c["key"])}#sub-{sub_of(p)["key"]}">{e(sub_of(p)["name"])}</a>' if sub_of(p) else ""}<a class="chip chip-soft" href="/brands/{b["slug"]}.html">{e(b["name"])}</a>{f'<span class="chip chip-soft">{e(p["label"])}</span>' if p.get("label") else ""}</div>
-    <h1>{e(p["name"])}</h1>
+    <h1>{title_phr(p["name"])}</h1>
     <p class="pd-model">型號 {e(p["model"])}</p>
     <p class="pd-sum">{e(p["summary"])}</p>
     <div class="pd-price{"" if p.get("price") else " is-ask"}">{price_html(p, big=True)}<p>{e(install_note(p))}</p></div>
