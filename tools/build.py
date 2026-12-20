@@ -575,7 +575,7 @@ def build_home():
     nodes = ''.join(f'''<li><button type="button" class="flow-node{" on" if i==0 else ""}" data-flow="{i}" aria-pressed="{"true" if i==0 else "false"}"><span class="fn-ic">{ic(n[0])}</span><b>{e(n[1])}</b></button>
       <template>{ic(n[0], "ic big")}<div><h3>{e(n[1])}</h3><p>{e(n[2])}</p><a href="{n[3]}">看{e(n[4])} {ic("arrow")}</a></div></template></li>''' for i, n in enumerate(path_nodes))
     pains = [
-        ('shield', '水垢清不完', '熱水器、蓮蓬頭、玻璃門一層白垢', '/services/whole-house.html'),
+        ('shield', '水垢清不完', '熱水器、蓮蓬頭、玻璃門一層白垢', '/services/water-softener.html'),
         ('drop', '水有味道', '漂白水味、霉味，喝起來不放心', cat_url('ro')),
         ('tank', '水塔多年沒洗', '偶爾出現黃水或細小沉積物', '/services/tank-cleaning.html'),
         ('list', '不知道怎麼選', 'RO、加熱器、全戶、軟水一堆名詞', '/finder.html'),
@@ -798,7 +798,6 @@ def build_product(p):
         same = [x for x in same if x.get('series') != p['series']] or same
     src = f'<p class="note">資料來源：<a href="{e(p["source"])}" target="_blank" rel="noopener">{e(p["sourceText"])}</a>。規格依公開資料整理，實際以原廠與現場評估為準。</p>' if p.get('source') else ''
     svc = next((s for s in SERVICES if s.get('category') == p['cat']), None)
-    if p['cat'] == 'whole': svc = next(s for s in SERVICES if s['slug'] == 'whole-house')
     if p['cat'] == 'drink': svc = next(s for s in SERVICES if s['slug'] == 'maintenance')
     if p['cat'] == 'combo': svc = next(s for s in SERVICES if s['slug'] == 'ro-install')
     line_txt = f'您好，我想詢問 {p["name"]}（{p["model"]}）的價格與安裝。'
@@ -882,7 +881,6 @@ def build_category(c):
         arts = [x for x in ARTICLES if '/filters/' in x.get('related', [])]
     arts_html = ''.join(f'<li><a href="/knowledge/{x["slug"]}.html">{e(x["title"])}</a></li>' for x in arts[:5])
     svc = next((s for s in SERVICES if s.get('category') == c['key']), None)
-    if c['key'] in ('whole', 'softener'): svc = next((s for s in SERVICES if s['slug'] == 'whole-house'), svc)
     if c['key'] in ('drink', 'filter', 'combo'): svc = next((s for s in SERVICES if s['slug'] == ('ro-install' if c['key'] == 'combo' else 'maintenance')), svc)
     fl_link = f'<a class="btn btn-ghost" href="/filters/#f-{c["key"]}">看{e(c["short"])}濾心</a>' if any(machine_filters(m) for m in items) else ''
     if c['key'] == 'filter': fl_link = '<a class="btn btn-ghost" href="/filters/">依機型查濾心</a>'
@@ -958,8 +956,6 @@ def build_service(s):
     rel = ''
     if s.get('category'):
         ps = [p for p in PRODUCTS if p['cat'] == s['category']][:4]
-        if s['slug'] == 'whole-house':
-            ps = [p for p in PRODUCTS if p['cat'] in ('whole', 'softener')][:4]
         if ps:
             rel = f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head row"><h2>相關產品</h2><a class="link" href="{cat_url(s["category"])}">看更多 {ic("arrow")}</a></div><div class="p-grid">' + ''.join(product_card(p) for p in ps) + '</div></div></section>'
     src = f'<p class="note">參考資料：<a href="{e(s["source"])}" target="_blank" rel="noopener">{e(s["sourceText"])}</a></p>' if s.get('source') else ''
@@ -993,13 +989,15 @@ def build_service(s):
         photos_html = (f'<section class="sec sec-tight svc-shots"><div class="wrap narrow">'
                        f'<div class="sec-head"><h2>{e(s.get("photosTitle") or "實際施工照片")}</h2></div>'
                        f'<div class="svc-photos">{items}</div>{note}</div></section>')
-    # whole-house：主圖（首屏）之後的情境橫幅
-    svc_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html("assets/img/banner-whole-house-v1.webp", "全戶淨水與軟水情境示意")}</div></section>'
-                  if s['slug'] == 'whole-house' else '')
+    # 選填 banner：[圖片, alt]，主圖（首屏）之後的情境橫幅
+    svc_banner = (f'<section class="sec-banner"><div class="wrap">{banner_html(s["banner"][0], s["banner"][1])}</div></section>'
+                  if s.get('banner') else '')
     # 選填 intro：服務介紹段落（主圖後、pains 前）
     intro = s.get('intro') or []
     intro_html = (f'<section class="sec sec-tight svc-overview"><div class="wrap narrow svc-intro"><h2>服務介紹</h2>'
-                  + ''.join(f'<p>{e(x)}</p>' for x in intro) + '</div></section>') if intro else ''
+                  + ''.join(f'<p>{e(x)}</p>' for x in intro)
+                  + (f'<p class="svc-also"><a class="link" href="{e(s["seeAlso"][0])}">{e(s["seeAlso"][1])} {ic("arrow")}</a></p>' if s.get('seeAlso') else '')
+                  + '</div></section>') if intro else ''
     body = f'''<section class="svc-hero"><div class="wrap svc-hero-grid">
   <div><span class="eyebrow">台南到府服務</span><h1>{e(s["title"][2:].lstrip() if s["title"].startswith("台南") else s["title"])}</h1><p class="lead">{e(s["lead"])}</p>{f'<p class="svc-notice">{ic("check")}{e(s["notice"])}</p>' if s.get("notice") else ''}
     <div class="hero-cta">{line_btn}<a class="btn btn-ghost btn-lg" href="#steps">看施工流程</a></div></div>
@@ -1030,7 +1028,7 @@ def build_service(s):
     if sp: ld['offers'] = {"@type": "AggregateOffer", "priceCurrency": "TWD", "lowPrice": min(sp)}
     lds = [ld] + ([faq_ld(faqs)] if faqs else [])
     sdesc = s.get('seoDesc') or (s['lead'].rstrip() + (' 服務重點：' + '、'.join(h.rstrip('。') for h in s['highlights'][:2]) + '。' if s.get('highlights') else ''))
-    og = og_file(f'og-svc-{s["slug"]}-v1.jpg')
+    og = og_file(s.get('og') or f'og-svc-{s["slug"]}-v1.jpg')
     page(f'/services/{s["slug"]}.html', s['title'], sdesc, body, active='/services/',
          crumbs=[('/services/', '服務項目'), (None, s['name'])], ld=lds,
          og_image=og, og_alt=(f'{s.get("imageAlt") or s["name"]}（情境示意）' if og else None))
@@ -1142,7 +1140,7 @@ def build_brands():
         site_link = f'<a class="btn btn-ghost" href="{e(b["site"])}" target="_blank" rel="noopener">品牌官網</a>' if b.get('site') else ''
         ask = f'您好，我想詢問 {b["name"]} 的產品與安裝。'
         body = (f'<section class="page-hero"><div class="wrap"><span class="eyebrow">品牌介紹</span><h1>{e(b["name"])}</h1>'
-                f'<p>{e(b.get("desc", ""))}</p><p class="note">本站共整理 {len(items)} 項 {e(b["name"])} 產品，{'規格依公開資料整理，實際以現場評估為準' if b['key'] == 'iSpring' else '規格依原廠公開資料，實際以原廠為準'}。</p>'
+                f'<p>{e(b.get("desc", ""))}</p><p class="note">本站共整理 {len(items)} 項 {e(b["name"])} 產品，{"規格依公開資料整理，實際以現場評估為準" if b["key"] == "iSpring" else "規格依原廠公開資料，實際以原廠為準"}。</p>'
                 f'<div class="hero-cta"><a class="btn btn-line" href="{e(line_href())}" data-line data-line-text="{e(ask)}">{ic("line")}<span>LINE 詢問 {e(b["name"])}</span></a>{site_link}</div>'
                 f'</div></section>{groups}'
                 f'<section class="sec sec-soft"><div class="wrap"><div class="sec-head"><h2>其他品牌</h2></div><div class="brand-links">{others}</div></div></section>'
@@ -1157,7 +1155,7 @@ ART_CATS = ['選購指南', '濾心與保養', '安裝與空間規劃', '故障�
 REL_LABEL = {
     '/services/tank-cleaning.html': '水塔清洗', '/services/pipe-cleaning.html': '自來水管路清洗',
     '/services/solar-heater-cleaning.html': '太陽能熱水器清洗',
-    '/services/ro-install.html': '直輸 RO 安裝', '/services/whole-house.html': '全戶淨水／軟水安裝',
+    '/services/ro-install.html': '直輸 RO 安裝', '/services/whole-house.html': '全戶淨水安裝', '/services/water-softener.html': '全戶軟水安裝',
     '/services/maintenance.html': '安裝與定期保養', '/filters/': '濾心專區',
     '/products/?cat=ro': '直輸 RO 產品', '/products/?cat=combo': '淨熱一體機產品', '/products/?cat=whole': '全戶淨水產品',
     '/products/?cat=softener': '全戶軟水產品', '/products/?cat=drink': '廚下加熱器產品',

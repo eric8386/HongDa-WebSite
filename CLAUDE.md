@@ -25,7 +25,7 @@
 - `make_thumbs.py` 和 `make_mobile.py` 都用 macOS 的 `sips`，只能在 Mac 上執行。
 - 手機用介紹圖：`assets/catalog/m/detail/`（寬 828px），由 `python3 tools/make_mobile.py` 產生；新增或更換介紹圖後要先執行它，build 才會加上 srcset。
 - 商品詳情圖：`assets/catalog/detail/<商品 id>/01.jpg…`，build 會自動做成圖庫。
-- 每頁專屬分享圖：`python3 tools/make_og.py`（需要 Pillow）會把服務主圖、文章封面轉成 `assets/img/og-svc-<slug>-v1.jpg`、`og-cover-<slug>-v1.jpg`（寬 1200）；更換服務圖或封面後要先執行，build 偵測到檔案才會使用，沒有就用預設 OG 圖。目前 6 個服務、14 篇文章的分享圖都已產生；新增服務或文章後要再執行一次把分享圖補齊。
+- 每頁專屬分享圖：`python3 tools/make_og.py`（需要 Pillow）會把服務主圖、文章封面轉成 `assets/img/og-svc-<slug>-v1.jpg`、`og-cover-<slug>-v1.jpg`（寬 1200）；更換服務圖或封面後要先執行，build 偵測到檔案才會使用，沒有就用預設 OG 圖。目前 7 個服務、14 篇文章的分享圖都已產生（服務可在 services.json 用 `og` 指定檔名，例如換圖後的 `og-svc-whole-house-v2.jpg`）；新增服務或文章後要再執行一次把分享圖補齊。
 
 ### 檢查工具
 - `python3 tools/check_site.py`（只用標準庫、唯讀）：build 之後跑，健檢全站產生的 HTML，包括 H1 數量、標題跳級、img alt/寬高、fetchpriority、內部連結與錨點、三個 no-cache meta、noindex、canonical/og:url、sitemap 與頁面一致、超過 200KB 的圖片、JSON-LD 能不能解析。有 FAIL 時 exit 1；加 `--limit 0` 會列出全部明細。

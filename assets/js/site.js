@@ -189,8 +189,8 @@
   var R = {
     heater: { t: '廚下加熱器', d: '接在淨水設備後，熱水、冰水即開即用', h: '/products/under-sink-heater/' },
     ro: { t: '直輸 RO 淨水器', d: '過濾精度最高的生飲方案，需電源與排水', h: '/products/ro/' },
-    whole: { t: '全戶前置過濾', d: '總進水端攔截泥沙鐵鏽，保護全屋設備', h: '/products/whole-house/' },
-    soft: { t: '全戶軟水機', d: '降低硬度，減少熱水器與衛浴水垢', h: '/products/water-softener/' },
+    whole: { t: '全戶淨水', d: '總進水端攔截泥沙、鐵鏽，減少餘氯與異味', h: '/products/whole-house/' },
+    soft: { t: '全戶軟水', d: '降低硬度，減少熱水器與衛浴水垢', h: '/products/water-softener/' },
     tank: { t: '水塔清洗', d: '建議至少每半年清洗一次', h: '/services/tank-cleaning.html' },
     tankApt: { t: '水塔清洗（請管委會安排）', d: '公寓大樓共用水塔，由管委會統一安排清洗；可請管委會加 LINE 聯絡我們', h: '/services/tank-cleaning.html' },
     pipe: { t: '自來水管路清洗', d: '清除管內鏽垢與沉積物', h: '/services/pipe-cleaning.html' },

@@ -30,7 +30,7 @@ def main():
     jobs = []
     for s in load('services.json'):
         src = s.get('heroImage') or s.get('image')
-        if src: jobs.append((src, f'og-svc-{s["slug"]}-v1.jpg'))
+        if src: jobs.append((src, s.get('og') or f'og-svc-{s["slug"]}-v1.jpg'))
     for x in load('articles.json'):
         if x.get('cover'): jobs.append((x['cover'], f'og-cover-{x["slug"]}-v1.jpg'))
     for src, name in jobs:
