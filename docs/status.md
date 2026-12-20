@@ -1,9 +1,9 @@
 # 鴻達淨水網站交接狀態
 
-更新：2026-12-19（iSpring 雙道大胖商品上預覽，依負責人指示修正用詞、兩道皆 20英吋規格補正、商品圖由 Codex 重做去背白底（負責人退回前版）、介紹文加長，並套用 Gemini 第一批文案修正：價格備註改實際價格以 LINE 報價為準、摘要先講痛點、賣點精簡、地下水加勘查備註；缺的主機尺寸／口徑／水壓／保固等規格等負責人提供；新增兩支對應濾心商品（鴻維 PP 與 CTO）進濾心專區並與主機串連，濾心圖由 Codex 生成白底圖（CTO 依負責人更正為淺灰白網紋、白端蓋、無貼標品牌字；PP 用負責人提供實圖由 Codex 去背白底、保留 Filtteck 貼標、移除通路 logo 與藍背景），未合併 main；本文件一頁覆寫最新狀態，不寫價格數字／客戶資料／帳號資訊）
+更新：2026-12-20（同步 main 02ec388 全戶淨水/軟水服務拆兩頁回 design-update，bump v2026.12.20-2041 合併上站；build.py 避免 f-string 重用同引號以相容 Python 3.9；iSpring 雙道大胖商品上預覽，依負責人指示修正用詞、兩道皆 20英吋規格補正、商品圖由 Codex 重做去背白底（負責人退回前版）、介紹文加長，並套用 Gemini 第一批文案修正：價格備註改實際價格以 LINE 報價為準、摘要先講痛點、賣點精簡、地下水加勘查備註；缺的主機尺寸／口徑／水壓／保固等規格等負責人提供；新增兩支對應濾心商品（鴻維 PP 與 CTO）進濾心專區並與主機串連，濾心圖由 Codex 生成白底圖（CTO 依負責人更正為淺灰白網紋、白端蓋、無貼標品牌字；PP 用負責人提供實圖由 Codex 去背白底、保留 Filtteck 貼標、移除通路 logo 與藍背景），未合併 main；本文件一頁覆寫最新狀態，不寫價格數字／客戶資料／帳號資訊）
 
 ## 目前狀態
-- 正式站 hongda-tw.com：v2026.12.19-1958，2026-12-19 已合併上線。design-update 93d8cb7 合併進 main，merge commit b4b1b9c，合併前 main d4a0af6（v2026.12.18-1938，首頁標題斷行修正，已同步進 design）為退回基準（有問題退回該版，不 force push）。Claude 上站前檢查無衝突、check 11/1/0；正式站驗證三商品頁 200、noindex/robots 維持。
+- 正式站 hongda-tw.com：v2026.12.19-2053，2026-12-19 標題斷行修正已合併上線（Claude 檢查通過、負責人同意合併）。design-update 09cfa28 合併進 main，merge commit d7ecded，合併前 main b4b1b9c（v2026.12.18-1938，首頁標題斷行修正，已同步進 design）為退回基準（有問題退回該版，不 force push）。Claude 上站前檢查無衝突、check 11/1/0；正式站驗證三商品頁 200、noindex/robots 維持。
 - 預覽新增商品：iSpring 鴻維 20英吋雙道大胖水塔過濾器（5微米 PP＋CTO，灰瓶不鏽鋼架），全戶淨水前置分類，官方售價標示含標準安裝，照片為負責人實拍、Codex 重做去背白底版（邊緣乾淨無殘邊），兩道皆 20英吋（第一道鴻維 5微米 PP、第二道 CTO）。用詞依負責人指示：商品頁不出現「原廠」、不強調自有品牌、不提其他通路同款，「官方售價」只標示一處。負責人 2026-12-19 19:55 指示交接 Claude 處理上站（合併 design-update 進 main），本次已授權合併。
 - 預覽站：https://design-update.hongda-website.pages.dev（push design-update 後自動部署，目視前等部署完成）。
 - 維持 noindex（indexable=false）、robots 全擋。等負責人確認整站完成，才開索引＋GSC＋GA4，未經同意不開。
@@ -19,7 +19,7 @@
 ## main 同步原則（負責人定）
 合併前先同步 main 到 design-update：價格／規格／價格用詞以 main 為準，版面／圖片／CSS 以 design-update 為準；非價格規格衝突列出由負責人決定；同步後列變動清單、預覽抽查、負責人確認前不合併 main。本次即照此執行（main 已前進時停下同步，未直接覆蓋）。
 
-- 預覽待合併：三新商品標題斷行修正（build.py title_phr 詞組保護：數字+單位、活性碳、第一道／第二道／大胖等不拆行），負責人同意先預覽目視、再決定合併，未合併 main。
+- 三新商品標題斷行修正已合併正式站（build.py title_phr 詞組保護：數字+單位、活性碳、第一道／第二道／大胖等不拆行；Claude 只讀檢查通過）。
 
 ## 待定事項（等負責人決定，不要自行啟動）
 1. 開索引＋GSC＋GA4：等負責人確認整站完成。開索引前檢查清單在 workspace/proactivity/2026-12-18-hongda-launch/開索引前檢查清單.md，要點：sitemap 125 網址與 canonical 已就緒、indexable 改 true 自動拿掉 noindex 並改 robots Allow；check_site.py 第 7 項防誤公開硬守門，開索引那批要同步改成公開模式檢查（AGENTS.md／CLAUDE.md 的 noindex 條文不自行改）；GA4 評估 ID 與 Search Console 驗證需負責人自己的 Google 帳號，無法代辦，順序先埋 GA4＋放 GSC 驗證檔、再開索引合併、最後提交 sitemap。
